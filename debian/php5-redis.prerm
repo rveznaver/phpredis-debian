@@ -1,0 +1,10 @@
+#!/bin/sh
+set -e
+
+if [ "${1}" = "remove" ] || [ "${1}" = "upgrade" ] || [ "${1}" = "deconfigure" ]; then
+	php5dismod redis
+fi
+
+#DEBHELPER#
+
+exit 0
