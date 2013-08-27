@@ -4,8 +4,4 @@ export DH_VERBOSE=1
 export NO_INTERACTION=1
 
 %:
-	dh $@ --buildsystem=phppear --with phppear
-
-override_dh_auto_install:
-	dh_auto_install -O--buildsystem=phppear
-	install --mode=644 -D debian/redis.ini debian/php5-redis/etc/php5/mods-available/redis.ini
+	dh $@ --buildsystem=phppear --with phppear --with php5
