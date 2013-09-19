@@ -2,4 +2,4 @@ php-redis (2.2.3-1) unstable; urgency=low
 
   * Initial Release (Closes: #703452).
 
- -- Jonas Genannt <jonas.genannt@capi2name.de>  Thu, 27 Jun 2013 11:31:31 +0200
+ -- Jonas Genannt <jonas.genannt@capi2name.de>  Thu, 19 Sep 2013 19:12:26 +0200
