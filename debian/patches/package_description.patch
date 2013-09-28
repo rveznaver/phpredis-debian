@@ -1,6 +1,6 @@
 Description: Update long description for Debian
 Author: Jonas Genannt <jonas.genannt@capi2name.de>
-Forwarded: not-needed
+Bug: https://github.com/nicolasff/phpredis/issues/384
 
 diff --git a/package.xml b/package.xml
 index 11ba538..7ab6b38 100644
