@@ -1,5 +1,9 @@
 php-redis (2.2.4-1) unstable; urgency=low
 
   * Initial Release (Closes: #703452).
+  * Move under PHP PECL team umbrella
+  * Add Cyril Bouthors <cyb@debian.org> to Uploaders
+  * Add myself into Uploaders
+  * Don't use ${phppear:Debian-Depends} to not pull strict php5 dependency, use ${php:Depends} instead
 
- -- Jonas Genannt <jonas.genannt@capi2name.de>  Thu, 19 Sep 2013 19:12:26 +0200
+ -- Ondřej Surý <ondrej@debian.org>  Mon, 21 Oct 2013 10:19:51 +0200
