@@ -3,7 +3,8 @@ Section: php
 Priority: optional
 Maintainer: Debian PHP PECL Maintainers <pkg-php-pecl@lists.alioth.debian.org>
 Uploaders: Jonas Genannt <jonas.genannt@capi2name.de>,
-	   Cyril Bouthors <cyb@debian.org>
+	   Cyril Bouthors <cyb@debian.org>,
+	   Ondřej Surý <ondrej@debian.org>
 Build-Depends: debhelper (>= 9), php5-dev, pkg-php-tools (>= 1.6~), dh-php5
 Standards-Version: 3.9.4
 Vcs-Git: git://anonscm.debian.org/pkg-php/php-redis.git
