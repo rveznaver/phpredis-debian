@@ -1,7 +1,7 @@
 Source: php-redis
 Section: php
 Priority: optional
-Maintainer: Debian PHP PEAR Maintainers <pkg-php-pear@lists.alioth.debian.org>
+Maintainer: Debian PHP PECL Maintainers <pkg-php-pecl@lists.alioth.debian.org>
 Uploaders: Jonas Genannt <jonas.genannt@capi2name.de>
 Build-Depends: debhelper (>= 9), php5-dev, pkg-php-tools (>= 1.6~), dh-php5
 Standards-Version: 3.9.4
