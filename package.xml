@@ -16,11 +16,11 @@
   <email>michael.grunder@gmail.com</email>
   <active>yes</active>
  </lead>
- <date>2013-09-02</date>
- <time>07:57:58</time>
+ <date>2014-03-19</date>
+ <time>15:41:37</time>
  <version>
-  <release>2.2.4</release>
-  <api>2.2.4</api>
+  <release>2.2.5</release>
+  <api>2.2.5</api>
  </version>
  <stability>
   <release>stable</release>
@@ -28,61 +28,43 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-**
-** Features / Improvements
-**
+phpredis 2.2.5
 
-* Randomized reconnect delay for RedisArray @mobli
-  This feature adds an optional parameter when constructing a RedisArray object
-  such that a random delay will be introduced if reconnections are made, 
-  mitigating any &apos;thundering herd&apos; type problems.
+This is a minor release with several bug fixes as well as additions to support
+new commands that have been introduced to Redis since our last release.
 
-* Lazy connections to RedisArray servers @mobli
-  By default, RedisArray will attempt to connect to each server you pass in
-  the ring on construction.  This feature lets you specify that you would 
-  rather have RedisArray only attempt a connection when it needs to get data
-  from a particular node (throughput/performance improvement).
+A special thanks to everyone who helps the project by commenting on issues and
+submitting pull requests!  :)
 
-* Allow LONG and STRING keys in MGET/MSET
+[NEW] Support for the BITPOS command
+[NEW] Connection timeout option for RedisArray (@MikeToString)
+[NEW] A _serialize method, to complement our existing _unserialize method
+[NEW] Support for the PUBSUB command
+[NEW] Support for SCAN, SSCAN, HSCAN, and ZSCAN
+[NEW] Support for the WAIT command
 
-* Extended SET options for Redis &gt;= 2.6.12
+[FIX] Handle the COPY and REPLACE arguments for the MIGRATE command
 
-* Persistent connections and UNIX SOCKET support for RedisArray
-
-* Allow aggregates for ZUNION/ZINTER without weights @mheijkoop
-
-* Support for SLOWLOG command
-
-* Reworked MGET algorithm to run in linear time regardless of key count.
-
-* Reworked ZINTERSTORE/ZUNIONSTORE algorithm to run in linear time
-
-**
-** Bug fixes
-**
-
-* C99 Compliance (or rather lack thereof) fix @mobli
-* Added ZEND_ACC_CTOR and ZEND_ACC_DTOR @euskadi31
-* Stop throwing and clearing an exception on connect failure @matmoi
-* Fix a false positive unit test failure having to do with TTL returns
+[DOC] Fix syntax error in documentation for the SET command (@mithunsatheesh)
+[DOC] Homebrew documentation instructions (@mathias)
  </notes>
  <contents>
   <dir name="/">
-   <file md5sum="cffff03f03724108d0ed5a58eb0ad999" name="README.markdown" role="doc" />
+   <file md5sum="628767e3a417136cdd2144af5e88284f" name="README.markdown" role="doc" />
    <file md5sum="45ab5b906f4dbe202b607df6a6b2c2fa" name="arrays.markdown" role="doc" />
    <file md5sum="1fde1c18da2562bfb53ea9e9a388f969" name="CREDITS" role="doc" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
    <file md5sum="d06f81b166948f20bca8b16b2a5e9816" name="config.m4" role="src" />
    <file md5sum="0a608797d5404b5c2d882e812c29819a" name="config.w32" role="src" />
-   <file md5sum="b9599382feebce92405c3e9787601e82" name="common.h" role="src" />
-   <file md5sum="4900c1ddf424115d9a86b57fa21939b9" name="library.c" role="src" />
-   <file md5sum="32a2c359f8e4df34434e9215fe994c17" name="library.h" role="src" />
-   <file md5sum="94333d391cde4e9f61602559b7a30d92" name="php_redis.h" role="src" />
-   <file md5sum="fc45b46c704ea4f52948f807314ec283" name="redis_array.c" role="src" />
-   <file md5sum="f614b672c6697b371ae1f5c5ee616eb1" name="redis_array.h" role="src" />
-   <file md5sum="c36fad5b46ba43abd86a48a2eebce2f8" name="redis_array_impl.c" role="src" />
-   <file md5sum="f9308dc6c2e6561ec024cf4faeb9f214" name="redis_array_impl.h" role="src" />
-   <file md5sum="b6381a344921e1f23fc5ef89dc8b3d92" name="redis.c" role="src" />
+   <file md5sum="464f8dc797f1bd932c34d5fd306a026e" name="common.h" role="src" />
+   <file md5sum="5bcffcc356ce2c46575c1bc713f7bfdf" name="library.c" role="src" />
+   <file md5sum="a5d7931e8823737a4e0e7ba1ff0583a0" name="library.h" role="src" />
+   <file md5sum="c7102553367c3896156d82daa09c9631" name="php_redis.h" role="src" />
+   <file md5sum="fab50239d629dc68b170a2667a447336" name="redis_array.c" role="src" />
+   <file md5sum="ae900029d588d3cc6792123f4990480a" name="redis_array.h" role="src" />
+   <file md5sum="280d4f9e6c8e50c2e35b739633cff185" name="redis_array_impl.c" role="src" />
+   <file md5sum="92388be86b0ebb836a527607bbfab9ad" name="redis_array_impl.h" role="src" />
+   <file md5sum="e0618883fea967adb7909b699ca67103" name="redis.c" role="src" />
    <file md5sum="64e5bcf35113f01bc692a493dd62b43d" name="redis_session.c" role="src" />
    <file md5sum="9852b80834e10ebe8a14d957a1eba203" name="redis_session.h" role="src" />
   </dir>
@@ -108,6 +90,38 @@
     <api>stable</api>
    </stability>
    <version>
+    <release>2.2.5</release>
+    <api>2.2.5</api>
+   </version>
+   <date>2014-03-15</date>
+   <notes>
+phpredis 2.2.5
+
+This is a minor release with several bug fixes as well as additions to support
+new commands that have been introduced to Redis since our last release.
+
+A special thanks to everyone who helps the project by commenting on issues and
+submitting pull requests!  :)
+
+[NEW] Support for the BITPOS command
+[NEW] Connection timeout option for RedisArray (@MikeToString)
+[NEW] A _serialize method, to complement our existing _unserialize method
+[NEW] Support for the PUBSUB command
+[NEW] Support for SCAN, SSCAN, HSCAN, and ZSCAN
+[NEW] Support for the WAIT command
+
+[FIX] Handle the COPY and REPLACE arguments for the MIGRATE command
+
+[DOC] Fix syntax error in documentation for the SET command (@mithunsatheesh)
+[DOC] Homebrew documentation instructions (@mathias)
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
     <release>2.2.4</release>
     <api>2.2.4</api>
    </version>
@@ -119,27 +133,21 @@
 
 * Randomized reconnect delay for RedisArray @mobli
   This feature adds an optional parameter when constructing a RedisArray object
-  such that a random delay will be introduced if reconnections are made, 
+  such that a random delay will be introduced if reconnections are made,
   mitigating any &apos;thundering herd&apos; type problems.
 
 * Lazy connections to RedisArray servers @mobli
   By default, RedisArray will attempt to connect to each server you pass in
-  the ring on construction.  This feature lets you specify that you would 
+  the ring on construction.  This feature lets you specify that you would
   rather have RedisArray only attempt a connection when it needs to get data
   from a particular node (throughput/performance improvement).
 
 * Allow LONG and STRING keys in MGET/MSET
-
 * Extended SET options for Redis &gt;= 2.6.12
-
 * Persistent connections and UNIX SOCKET support for RedisArray
-
 * Allow aggregates for ZUNION/ZINTER without weights @mheijkoop
-
 * Support for SLOWLOG command
-
 * Reworked MGET algorithm to run in linear time regardless of key count.
-
 * Reworked ZINTERSTORE/ZUNIONSTORE algorithm to run in linear time
 
 **
