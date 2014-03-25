@@ -4,6 +4,7 @@ php-redis (2.2.4-1) unstable; urgency=low
   * Move under PHP PECL team umbrella
   * Add Cyril Bouthors <cyb@debian.org> to Uploaders
   * Add myself into Uploaders
-  * Don't use ${phppear:Debian-Depends} to not pull strict php5 dependency, use ${php:Depends} instead
+  * Don't use ${phppear:Debian-Depends} to not pull strict php5 dependency, use
+    ${php:Depends} instead
 
  -- Ondřej Surý <ondrej@debian.org>  Mon, 21 Oct 2013 10:19:51 +0200
