@@ -1,3 +1,14 @@
+php-redis (2.2.5-1) unstable; urgency=low
+
+  * Team upload.
+  * Imported Upstream version 2.2.5
+  * d/changelog: fixed too long line
+  * d/control:
+    - bumped up standards version to 3.9.5 (no changes need)
+    - added phppear:Debian-Depends in Depends
+
+ -- Jonas Genannt <jonas.genannt@capi2name.de>  Tue, 25 Mar 2014 12:28:52 +0100
+
 php-redis (2.2.4-1) unstable; urgency=low
 
   * Initial Release (Closes: #703452).
