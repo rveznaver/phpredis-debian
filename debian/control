@@ -7,6 +7,7 @@ Uploaders: Jonas Genannt <jonas.genannt@capi2name.de>,
 	   Ondřej Surý <ondrej@debian.org>
 Build-Depends: debhelper (>= 9),
 	       php-all-dev,
+	       php5.6-dev,
 	       dh-php
 Standards-Version: 3.9.6
 Vcs-Git: git://anonscm.debian.org/pkg-php/php-redis.git
