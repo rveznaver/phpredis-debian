@@ -1,9 +1,9 @@
-php-redis (2.2.7+355-g799e0bc-1) unstable; urgency=medium
+php-redis (2.2.7-355-g799e0bc+2.2.7-1) unstable; urgency=medium
 
-  * Imported Upstream version 2.2.7 (5.6) and 2.2.7+355-g799e0bc (7.0)
+  * Imported Upstream version 2.2.7-355-g799e0bc+2.2.7
   * Dual source build for PHP 5.6 and PHP 7.0
 
- -- Ondřej Surý <ondrej@debian.org>  Thu, 17 Dec 2015 14:45:52 +0100
+ -- Ondřej Surý <ondrej@debian.org>  Thu, 17 Dec 2015 15:11:15 +0100
 
 php-redis (2.2.7-355-g799e0bc-1) unstable; urgency=medium
 
