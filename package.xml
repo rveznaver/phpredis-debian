@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<package packagerversion="1.9.5" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
+<package packagerversion="1.10.1" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
  <name>rrd</name>
  <channel>pecl.php.net</channel>
  <summary>PHP bindings to rrd tool system</summary>
@@ -10,26 +10,19 @@
   <email>koubel@php.net</email>
   <active>yes</active>
  </lead>
- <date>2015-06-27</date>
- <time>16:54:16</time>
+ <date>2015-12-28</date>
+ <time>11:21:51</time>
  <version>
-  <release>2.0.0beta3</release>
+  <release>2.0.0</release>
   <api>1.1</api>
  </version>
  <stability>
-  <release>beta</release>
+  <release>stable</release>
   <api>stable</api>
  </stability>
  <license>BSD</license>
  <notes>
-- better default time parameter handling for RRDUpdater:update
-- zend_string in zend_parse_parameter if possible
-- &apos;p&apos; for paths in zend_parse_parameter (remi)
-- zend_object must be the last member of the own object struct - uggh - (remi)
-- PHP_FE_END instead of 3 times NULL in zend_function_entry - uggh - (remi)
-- zend_object_properties_size() usage (remi)
-- size_t for string parameters length (remi)
-- huge thanks to remi :)
+- utilize ZSTR macros for zend_string
  </notes>
  <contents>
   <dir name="/">
@@ -61,16 +54,16 @@
    <file md5sum="91ca7eb636116499a1da7103e21511cc" name="tests/skipif.inc" role="test" />
    <file md5sum="908fb789816a59d42d00848b7116cd1a" name="rrd_info.c" role="src" />
    <file md5sum="da54094142a1d8b11f11b04dc7721762" name="rrd_info.h" role="src" />
-   <file md5sum="2d1ed28cfba9b41d05f3404bd232d446" name="rrd_graph.c" role="src" />
+   <file md5sum="356c2a2751c7be5de23b44fcfc3a7a06" name="rrd_graph.c" role="src" />
    <file md5sum="ba861de17e39167a4a18b2ba0627d8d3" name="rrd_graph.h" role="src" />
    <file md5sum="087fecf5d59e565664846730a3fc5681" name="rrd.c" role="src" />
-   <file md5sum="cdf239f7ac485944f92b75e3017c525f" name="php_rrd.h" role="src" />
+   <file md5sum="d92a4c0aff6f263fe51b69a9e77c1efa" name="php_rrd.h" role="src" />
    <file md5sum="30e59e65696adb3277911fa1c739ff84" name="config.m4" role="src" />
    <file md5sum="f9fa0cccd1892af50a96351c1404007b" name="config.w32" role="src" />
-   <file md5sum="1b2940d9a5a5653c07fd30f2392c4873" name="rrd_update.c" role="src" />
+   <file md5sum="54b6f95cc0f4351c1e4501166f83bb5c" name="rrd_update.c" role="src" />
    <file md5sum="233f6e7865ed4aa729c7c81eb6bbf36b" name="rrd_update.h" role="src" />
    <file md5sum="252b2a540200463a94e229f83740fe6d" name="rrd_create.h" role="src" />
-   <file md5sum="92434bb975bfb3fa4d73b7231b87bc3b" name="rrd_create.c" role="src" />
+   <file md5sum="c15487fa33a2f916a8322b27736988dc" name="rrd_create.c" role="src" />
    <file md5sum="c3d2bf0112d05e936618af4f9827358e" name="CREDITS" role="doc" />
    <file md5sum="b12777c7b505c0820736ce753f2949ac" name="LICENSE" role="doc" />
   </dir>
@@ -88,6 +81,20 @@
  <providesextension>rrd</providesextension>
  <extsrcrelease />
  <changelog>
+  <release>
+   <version>
+    <release>2.0.0</release>
+    <api>1.1</api>
+   </version>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <notes>
+- utilize ZSTR macros for zend_string
+   </notes>
+   <date>2015-12-28</date>
+  </release>
   <release>
    <version>
     <release>2.0.0beta2</release>
