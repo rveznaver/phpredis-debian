@@ -16,10 +16,10 @@ Homepage: http://pecl.php.net/package/redis
 
 Package: php-redis
 Architecture: any
-Depends: php-igbinary,
-         ${misc:Depends},
+Depends: ${misc:Depends},
          ${php:Depends},
          ${shlibs:Depends}
+Recommends: php-igbinary
 Suggests: redis-server
 Description: PHP extension for interfacing with Redis
  This extension allows php applications to communicate with the Redis
