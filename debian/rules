@@ -25,7 +25,7 @@ override_dh_auto_clean: $(CLEAN_TARGETS)
 configure-%-stamp: SOURCE_DIR = $(shell ls -1d php-$*/$(PECL_NAME)-*)
 configure-%-stamp:
 	cd $(SOURCE_DIR) && phpize$*
-	dh_auto_configure --sourcedirectory=$(SOURCE_DIR) -- --enable-$(PECL_NAME) --with-php-config=/usr/bin/php-config$*
+	dh_auto_configure --sourcedirectory=$(SOURCE_DIR) -- --enable-$(PECL_NAME) --with-php-config=/usr/bin/php-config$* --enable-redis-igbinary
 	touch configure-$*-stamp
 
 build-%-stamp: SOURCE_DIR = $(shell ls -1d php-$*/$(PECL_NAME)-*)
