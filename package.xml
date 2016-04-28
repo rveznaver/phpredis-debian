@@ -23,7 +23,7 @@ http://pear.php.net/dtd/package-2.0.xsd">
  </lead>
  <date>2015-03-03</date>
  <version>
-  <release>2.2.7</release>
+  <release>2.2.7-php7</release>
   <api>2.2.7</api>
  </version>
  <stability>
