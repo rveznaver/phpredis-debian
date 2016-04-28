@@ -1,3 +1,12 @@
+php-redis (2.2.7-394-g892f928+2.2.7-1) unstable; urgency=medium
+
+  * Imported Upstream version 2.2.7-394-g892f928+2.2.7
+  * Improve d/rules so it can be used with both single or multiple PECL
+    upstream versions, controlled by looking for package-MAJOR.MINOR.xml,
+    package-MAJOR.xml and package.xml in this order
+
+ -- Ondřej Surý <ondrej@debian.org>  Thu, 28 Apr 2016 16:22:16 +0200
+
 php-redis (2.2.7-389-g2887ad1+2.2.7-1) unstable; urgency=medium
 
   * Imported Upstream version 2.2.7-389-g2887ad1+2.2.7
