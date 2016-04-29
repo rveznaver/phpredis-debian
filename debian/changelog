@@ -1,3 +1,10 @@
+php-redis (2.2.7-394-g892f928+2.2.7-2) unstable; urgency=medium
+
+  * Move the default makefile snippet to dh-php and use a simple d/rules
+    with dh-php >= 0.12~
+
+ -- Ondřej Surý <ondrej@debian.org>  Fri, 29 Apr 2016 11:19:26 +0200
+
 php-redis (2.2.7-394-g892f928+2.2.7-1) unstable; urgency=medium
 
   * Imported Upstream version 2.2.7-394-g892f928+2.2.7
