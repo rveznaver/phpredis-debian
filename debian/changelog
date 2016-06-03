@@ -1,3 +1,9 @@
+php-redis (2.2.7-394-g892f928+2.2.7-3) unstable; urgency=medium
+
+  * Enable igbinary support again
+
+ -- Ondřej Surý <ondrej@debian.org>  Fri, 03 Jun 2016 15:34:49 +0200
+
 php-redis (2.2.7-394-g892f928+2.2.7-2) unstable; urgency=medium
 
   * Move the default makefile snippet to dh-php and use a simple d/rules
