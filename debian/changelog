@@ -1,3 +1,9 @@
+php-redis (2.2.7-394-g892f928+2.2.7-4) unstable; urgency=medium
+
+  * Move php-igbinary to Depends (Closes: #826407)
+
+ -- Ondřej Surý <ondrej@debian.org>  Mon, 06 Jun 2016 11:48:21 +0200
+
 php-redis (2.2.7-394-g892f928+2.2.7-3) unstable; urgency=medium
 
   * Enable igbinary support again
