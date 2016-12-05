@@ -1,0 +1,22 @@
+From: =?utf-8?q?Ond=C5=99ej_Sur=C3=BD?= <ondrej@sury.org>
+Date: Mon, 5 Dec 2016 11:05:14 +0100
+Subject: Strip <max> PHP version from redis 3.0.0 package.xml to allow PHP
+ 7.1 builds
+
+---
+ package.xml | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/package.xml b/package.xml
+index f64661c..4c71ec2 100644
+--- a/package.xml
++++ b/package.xml
+@@ -100,8 +100,6 @@ phpredis working in php 7.0!
+   <required>
+    <php>
+     <min>7.0.0</min>
+-    <max>7.1.0</max>
+-    <exclude>6.0.0</exclude>
+    </php>
+    <pearinstaller>
+     <min>1.4.0b1</min>
