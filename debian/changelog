@@ -1,3 +1,11 @@
+php-redis (3.0.0+2.2.8-1) unstable; urgency=medium
+
+  * Imported Upstream version 3.0.0+2.2.8
+  * Strip <max> PHP version from redis 3.0.0 package.xml
+    to allow PHP 7.1 builds
+
+ -- Ondřej Surý <ondrej@debian.org>  Mon, 05 Dec 2016 11:05:36 +0100
+
 php-redis (2.2.7-394-g892f928+2.2.7-4) unstable; urgency=medium
 
   * Move php-igbinary to Depends (Closes: #826407)
