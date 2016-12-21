@@ -1,3 +1,10 @@
+php-redis (3.1.0-1) unstable; urgency=medium
+
+  * Imported Upstream version 3.1.0
+  * Rebase patches on top of redis 3.1.0
+
+ -- Ondřej Surý <ondrej@debian.org>  Wed, 21 Dec 2016 14:21:10 +0100
+
 php-redis (3.0.0+2.2.8-1) unstable; urgency=medium
 
   * Imported Upstream version 3.0.0+2.2.8
