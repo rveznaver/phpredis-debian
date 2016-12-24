@@ -1,3 +1,9 @@
+php-redis (3.1.0-2) unstable; urgency=medium
+
+  * Add upstream patch to restore 3.0.0 session behaviour for PHP 7.1
+
+ -- Ondřej Surý <ondrej@debian.org>  Sat, 24 Dec 2016 15:41:47 +0100
+
 php-redis (3.1.0-1) unstable; urgency=medium
 
   * Imported Upstream version 3.1.0
