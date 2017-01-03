@@ -1,3 +1,9 @@
+php-redis (3.1.1~rc1-2) unstable; urgency=medium
+
+  * Apply upstream patch to fix segfaults in redis extension
+
+ -- Ondřej Surý <ondrej@debian.org>  Tue, 03 Jan 2017 20:47:54 +0100
+
 php-redis (3.1.1~rc1-1) unstable; urgency=medium
 
   * Imported Upstream version 3.1.1~rc1
