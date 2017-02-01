@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<package packagerversion="1.10.1" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
+<package packagerversion="1.9.4" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
  <name>redis</name>
  <channel>pecl.php.net</channel>
  <summary>PHP extension for interfacing with Redis</summary>
@@ -22,26 +22,26 @@
   <email>p.yatsukhnenko@gmail.com</email>
   <active>yes</active>
  </lead>
- <date>2017-01-13</date>
- <time>20:31:42</time>
+ <date>2017-02-01</date>
+ <time>08:17:40</time>
  <version>
-  <release>3.1.1RC2</release>
-  <api>3.1.1RC2</api>
+  <release>3.1.1</release>
+  <api>3.1.1</api>
  </version>
  <stability>
-  <release>beta</release>
-  <api>beta</api>
+  <release>stable</release>
+  <api>stable</api>
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 3.1.1RC2
+phpredis 3.1.1
 
 * Additional test updates for 32 bit systems (@remicollet)
 * ARM rounding issue in tests (@remicollet)
 * Use new zend_list_close instead of zend_list_delete when reconnecting.
 * Refactoring of redis_boolean_response_impl and redis_sock_write (@yatsukhnenko)
 
-phpredis 3.1.1.RC1
+phpredis 3.1.1
 
 This release contains mostly fixes for issues introduced when merging
 the php 5 and 7 codebase into a single branch.
@@ -78,7 +78,7 @@ the php 5 and 7 codebase into a single branch.
    <file md5sum="610080589132be77b14bc53536c46180" name="common.h" role="src" />
    <file md5sum="18b5d2364a5be34fd7fc315b4d92bc09" name="library.c" role="src" />
    <file md5sum="6734d7454a247a6050ca3bac2adbfa7d" name="library.h" role="src" />
-   <file md5sum="212b789b93574db3984d4d768e3f1839" name="php_redis.h" role="src" />
+   <file md5sum="f00643145211728e60b760db599089e2" name="php_redis.h" role="src" />
    <file md5sum="0f2fb1057707dc552c5e9a8609a616ce" name="redis_array.c" role="src" />
    <file md5sum="e8f2d2bcee1a971ba20d56fbbb5b2c94" name="redis_array.h" role="src" />
    <file md5sum="35922b412c842f136db9164d11fe4aca" name="redis_array_impl.c" role="src" />
@@ -111,23 +111,23 @@ the php 5 and 7 codebase into a single branch.
  <changelog>
   <release>
    <stability>
-    <release>beta</release>
-    <api>beta</api>
+    <release>stable</release>
+    <api>stable</api>
    </stability>
    <version>
-    <release>3.1.1RC2</release>
-    <api>3.1.1RC2</api>
+    <release>3.1.1</release>
+    <api>3.1.1</api>
    </version>
-   <date>2017-01-16</date>
+   <date>2017-02-01</date>
    <notes>
-phpredis 3.1.1RC2
+phpredis 3.1.1
 
 * Additional test updates for 32 bit systems (@remicollet)
 * ARM rounding issue in tests (@remicollet)
 * Use new zend_list_close instead of zend_list_delete when reconnecting.
 * Refactoring of redis_boolean_response_impl and redis_sock_write (@yatsukhnenko)
 
-phpredis 3.1.1.RC1
+phpredis 3.1.1
 
 This release contains mostly fixes for issues introduced when merging
 the php 5 and 7 codebase into a single branch.
