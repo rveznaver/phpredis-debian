@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<package packagerversion="1.9.4" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
+<package packagerversion="1.9.5" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
  <name>redis</name>
  <channel>pecl.php.net</channel>
  <summary>PHP extension for interfacing with Redis</summary>
@@ -22,11 +22,11 @@
   <email>p.yatsukhnenko@gmail.com</email>
   <active>yes</active>
  </lead>
- <date>2017-02-01</date>
- <time>08:17:40</time>
+ <date>2017-03-24</date>
+ <time>20:14:03</time>
  <version>
-  <release>3.1.1</release>
-  <api>3.1.1</api>
+  <release>3.1.2</release>
+  <api>3.1.2</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,36 +34,20 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 3.1.1
+phpredis 3.1.2
 
-* Additional test updates for 32 bit systems (@remicollet)
-* ARM rounding issue in tests (@remicollet)
-* Use new zend_list_close instead of zend_list_delete when reconnecting.
-* Refactoring of redis_boolean_response_impl and redis_sock_write (@yatsukhnenko)
-
-phpredis 3.1.1
-
-This release contains mostly fixes for issues introduced when merging
-the php 5 and 7 codebase into a single branch.
-
-* Fixed a segfault in igbinary serialization (@yatsukhnenko)
-* Restore 2.2.8/3.0.0 functionality to distinguish between an error
-  and simply empty session data. (@remicollet)
-* Fix double to string conversion function (@yatsukhnenko)
-* Use PHP_FE_END definition when available (@remicollet)
-* Fixed various &apos;static function declared but not used&apos; warnings
-* Fixes to various calls which were typecasting pointers to the
-  wrong size. (@remicollet)
-
-* Added php session unit test (@yatsukhnenko)
-* Added explicit module dependancy for igbinary (@remicollet)
-* Added phpinfo serialization information (@remicollet)
+* RedisArray segfault fix [564ce3] (Pavlo Yatsukhnenko)
+* Small memory leak fix [645888b] (Mike Grunder)
+* Segfault fix when recreating RedisCluster objects [abf7d4] (Michael Grunder)
+* Fix for RedisCluster bulk response parsing [4121c4] (Alberto Fernández)
+* Re allow single array for sInterStore [6ef0c2, d01966] (Michael Grunder)
+* Better TravisCI integration [4fd2f6] (Pavlo Yatsukhnenko)
  </notes>
  <contents>
   <dir name="/">
    <file md5sum="3f6dc4687693b332dd1b0569190ef306" name="tests/RedisArrayTest.php" role="test" />
-   <file md5sum="d7b6b45b79819b0b97885964b8f61c71" name="tests/RedisClusterTest.php" role="test" />
-   <file md5sum="60abca9c84c6eeeab4bce596dcf74a45" name="tests/RedisTest.php" role="test" />
+   <file md5sum="09fb0f1e911b6f9d3c7198481996623d" name="tests/RedisClusterTest.php" role="test" />
+   <file md5sum="954b3ac12c2810da2cee4242948ab419" name="tests/RedisTest.php" role="test" />
    <file md5sum="ac26bda3d3d10ade18cc04854b5d8295" name="tests/TestRedis.php" role="test" />
    <file md5sum="3c77a9738c40b9777bd9e3529553a84b" name="tests/TestSuite.php" role="test" />
    <file md5sum="91a9744e1472465cda5133f1bd4bf2eb" name="tests/make-cluster.sh" role="test" />
@@ -76,18 +60,18 @@ the php 5 and 7 codebase into a single branch.
    <file md5sum="3de6221eef4f2f4f9b216965006a445b" name="config.m4" role="src" />
    <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
    <file md5sum="610080589132be77b14bc53536c46180" name="common.h" role="src" />
-   <file md5sum="18b5d2364a5be34fd7fc315b4d92bc09" name="library.c" role="src" />
+   <file md5sum="a256bffe9bd0947a506d18945bf14831" name="library.c" role="src" />
    <file md5sum="6734d7454a247a6050ca3bac2adbfa7d" name="library.h" role="src" />
-   <file md5sum="f00643145211728e60b760db599089e2" name="php_redis.h" role="src" />
+   <file md5sum="d230ef5378ae38bb3ac6ce288e69f744" name="php_redis.h" role="src" />
    <file md5sum="0f2fb1057707dc552c5e9a8609a616ce" name="redis_array.c" role="src" />
    <file md5sum="e8f2d2bcee1a971ba20d56fbbb5b2c94" name="redis_array.h" role="src" />
-   <file md5sum="35922b412c842f136db9164d11fe4aca" name="redis_array_impl.c" role="src" />
+   <file md5sum="7b7b917af59a36424e60bc9a525f45d2" name="redis_array_impl.c" role="src" />
    <file md5sum="a0abca9519053797e74caccb5a381027" name="redis_array_impl.h" role="src" />
-   <file md5sum="24ef80974ab27f1dcc0072a9ffc383ea" name="redis_cluster.c" role="src" />
+   <file md5sum="db94d2e206060f432a559076887e7e53" name="redis_cluster.c" role="src" />
    <file md5sum="51d916c84b544662a630e0c6436ee7e7" name="redis_cluster.h" role="src" />
-   <file md5sum="7d2cebb6e3e925740c3f73cee1fab0e0" name="cluster_library.c" role="src" />
+   <file md5sum="3f6259517d3afb8b6177021a94f93dc3" name="cluster_library.c" role="src" />
    <file md5sum="3ae2315044042cd375a9cc1864fff440" name="cluster_library.h" role="src" />
-   <file md5sum="31a78d447a01c41e4c45741581b9ea23" name="redis_commands.c" role="src" />
+   <file md5sum="d44cf62618721e116ed333981bc041cf" name="redis_commands.c" role="src" />
    <file md5sum="d5b09efc06f9b2753f1167d89d600cb2" name="redis_commands.h" role="src" />
    <file md5sum="91ba3975cef8b507cad4d167bb4303d0" name="redis.c" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
@@ -98,7 +82,7 @@ the php 5 and 7 codebase into a single branch.
  <dependencies>
   <required>
    <php>
-    <min>5.2.0</min>
+    <min>5.3.0</min>
     <max>7.9.99</max>
    </php>
    <pearinstaller>
@@ -115,19 +99,40 @@ the php 5 and 7 codebase into a single branch.
     <api>stable</api>
    </stability>
    <version>
-    <release>3.1.1</release>
-    <api>3.1.1</api>
+    <release>3.1.2</release>
+    <api>3.1.2</api>
    </version>
-   <date>2017-02-01</date>
+   <date>2017-03-16</date>
    <notes>
-phpredis 3.1.1
+phpredis 3.1.2
+
+* RedisArray segfault fix [564ce3] (Pavlo Yatsukhnenko)
+* Small memory leak fix [645888b] (Mike Grunder)
+* Segfault fix when recreating RedisCluster objects [abf7d4] (Michael Grunder)
+* Fix for RedisCluster bulk response parsing [4121c4] (Alberto Fernández)
+* Re allow single array for sInterStore [6ef0c2, d01966] (Michael Grunder)
+* Better TravisCI integration [4fd2f6] (Pavlo Yatsukhnenko)
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>beta</release>
+    <api>beta</api>
+   </stability>
+   <version>
+    <release>3.1.1RC2</release>
+    <api>3.1.1RC2</api>
+   </version>
+   <date>2017-01-16</date>
+   <notes>
+phpredis 3.1.1RC2
 
 * Additional test updates for 32 bit systems (@remicollet)
 * ARM rounding issue in tests (@remicollet)
 * Use new zend_list_close instead of zend_list_delete when reconnecting.
 * Refactoring of redis_boolean_response_impl and redis_sock_write (@yatsukhnenko)
 
-phpredis 3.1.1
+phpredis 3.1.1.RC1
 
 This release contains mostly fixes for issues introduced when merging
 the php 5 and 7 codebase into a single branch.
