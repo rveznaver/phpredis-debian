@@ -1,3 +1,10 @@
+php-redis (3.1.4~rc1-1) unstable; urgency=medium
+
+  * New upstream version 3.1.4~rc1
+    + With a fixed https://github.com/phpredis/phpredis/issues/1211
+
+ -- Ondřej Surý <ondrej@debian.org>  Thu, 07 Sep 2017 20:15:23 +0200
+
 php-redis (3.1.2-1) unstable; urgency=medium
 
   * New upstream version 3.1.2
