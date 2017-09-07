@@ -37,9 +37,42 @@ zend_class_entry *redis_cluster_ce;
 /* Exception handler */
 zend_class_entry *redis_cluster_exception_ce;
 
-static zend_class_entry *spl_rte_ce = NULL;
 /* Handlers for RedisCluster */
 zend_object_handlers RedisCluster_handlers;
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_ctor, 0, 0, 1)
+    ZEND_ARG_INFO(0, name)
+    ZEND_ARG_ARRAY_INFO(0, seeds, 0)
+    ZEND_ARG_INFO(0, timeout)
+    ZEND_ARG_INFO(0, read_timeout)
+    ZEND_ARG_INFO(0, persistent)
+ZEND_END_ARG_INFO();
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_del, 0, 0, 1)
+    ZEND_ARG_INFO(0, key)
+#if PHP_VERSION_ID >= 50600
+    ZEND_ARG_VARIADIC_INFO(0, other_keys)
+#else
+    ZEND_ARG_INFO(0, ...)
+#endif
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_mget, 0, 0, 1)
+    ZEND_ARG_ARRAY_INFO(0, keys, 0)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_keys, 0, 0, 1)
+    ZEND_ARG_INFO(0, pattern)
+ZEND_END_ARG_INFO()
+
+ZEND_BEGIN_ARG_INFO_EX(arginfo_cluster, 0, 0, 1)
+    ZEND_ARG_INFO(0, arg)
+#if PHP_VERSION_ID >= 50600
+    ZEND_ARG_VARIADIC_INFO(0, other_args)
+#else
+    ZEND_ARG_INFO(0, ...)
+#endif
+ZEND_END_ARG_INFO()
 
 /* Argument info for HSCAN, SSCAN, HSCAN */
 ZEND_BEGIN_ARG_INFO_EX(arginfo_kscan_cl, 0, 0, 2)
@@ -59,174 +92,175 @@ ZEND_END_ARG_INFO();
 
 /* Function table */
 zend_function_entry redis_cluster_functions[] = {
-    PHP_ME(RedisCluster, __construct, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, close, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, get, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, set, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, mget, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, mset, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, msetnx, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, del, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, setex, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, psetex, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, setnx, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, getset, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, exists, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, keys, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, type, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, lpop, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, rpop, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, lset, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, spop, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, lpush, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, rpush, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, blpop, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, brpop, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, rpushx, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, lpushx, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, linsert, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, lindex, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, lrem, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, brpoplpush, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, rpoplpush, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, llen, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, scard, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, smembers, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, sismember, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, sadd, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, saddarray, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, srem, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, sunion, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, sunionstore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, sinter, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, sinterstore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, sdiff, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, sdiffstore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, srandmember, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, strlen, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, persist, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, ttl, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, pttl, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zcard, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zcount, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zremrangebyscore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zscore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zadd, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zincrby, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hlen, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hkeys, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hvals, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hget, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hgetall, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hexists, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hincrby, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hset, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hsetnx, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hmget, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hmset, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hdel, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, hincrbyfloat, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, dump, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zrank, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zrevrank, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, incr, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, decr, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, incrby, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, decrby, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, incrbyfloat, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, expire, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, pexpire, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, expireat, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, pexpireat, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, append, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, getbit, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, setbit, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, bitop, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, bitpos, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, bitcount, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, lget, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, getrange, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, ltrim, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, lrange, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zremrangebyrank, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, publish, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, rename, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, renamenx, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, pfcount, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, pfadd, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, pfmerge, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, setrange, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, restore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, smove, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zrange, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zrevrange, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zrangebyscore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zrevrangebyscore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zrangebylex, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zrevrangebylex, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zlexcount, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zremrangebylex, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zunionstore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zinterstore, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, zrem, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, sort, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, object, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, subscribe, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, psubscribe, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, unsubscribe, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, punsubscribe, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, eval, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, evalsha, NULL, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, __construct, arginfo_ctor, ZEND_ACC_CTOR | ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, close, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, get, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, set, arginfo_set, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, mget, arginfo_mget, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, mset, arginfo_pairs, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, msetnx, arginfo_pairs, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, del, arginfo_del, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, setex, arginfo_key_expire_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, psetex, arginfo_key_expire_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, setnx, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, getset, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, exists, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, keys, arginfo_keys, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, type, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, lpop, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, rpop, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, lset, arginfo_lset, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, spop, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, lpush, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, rpush, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, blpop, arginfo_blrpop, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, brpop, arginfo_blrpop, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, rpushx, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, lpushx, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, linsert, arginfo_linsert, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, lindex, arginfo_lindex, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, lrem, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, brpoplpush, arginfo_brpoplpush, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, rpoplpush, arginfo_rpoplpush, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, llen, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, scard, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, smembers, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, sismember, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, sadd, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, saddarray, arginfo_sadd_array, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, srem, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, sunion, arginfo_nkeys, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, sunionstore, arginfo_dst_nkeys, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, sinter, arginfo_nkeys, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, sinterstore, arginfo_dst_nkeys, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, sdiff, arginfo_nkeys, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, sdiffstore, arginfo_dst_nkeys, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, srandmember, arginfo_srand_member, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, strlen, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, persist, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, ttl, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, pttl, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zcard, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zcount, arginfo_key_min_max, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zremrangebyscore, arginfo_key_min_max, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zscore, arginfo_key_member, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zadd, arginfo_zadd, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zincrby, arginfo_zincrby, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hlen, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hkeys, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hvals, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hget, arginfo_key_member, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hgetall, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hexists, arginfo_key_member, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hincrby, arginfo_key_member_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hset, arginfo_key_member_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hsetnx, arginfo_key_member_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hmget, arginfo_hmget, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hmset, arginfo_hmset, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hdel, arginfo_key_members, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hincrbyfloat, arginfo_key_member_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, hstrlen, arginfo_key_member, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, dump, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zrank, arginfo_key_member, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zrevrank, arginfo_key_member, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, incr, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, decr, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, incrby, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, decrby, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, incrbyfloat, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, expire, arginfo_expire, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, pexpire, arginfo_key_timestamp, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, expireat, arginfo_key_timestamp, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, pexpireat, arginfo_key_timestamp, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, append, arginfo_key_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, getbit, arginfo_key_offset, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, setbit, arginfo_key_offset_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, bitop, arginfo_bitop, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, bitpos, arginfo_bitpos, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, bitcount, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, lget, arginfo_lindex, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, getrange, arginfo_key_start_end, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, ltrim, arginfo_ltrim, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, lrange, arginfo_key_start_end, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zremrangebyrank, arginfo_key_min_max, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, publish, arginfo_publish, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, rename, arginfo_key_newkey, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, renamenx, arginfo_key_newkey, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, pfcount, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, pfadd, arginfo_pfadd, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, pfmerge, arginfo_pfmerge, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, setrange, arginfo_key_offset_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, restore, arginfo_restore, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, smove, arginfo_smove, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zrange, arginfo_zrange, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zrevrange, arginfo_zrange, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zrangebyscore, arginfo_zrangebyscore, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zrevrangebyscore, arginfo_zrangebyscore, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zrangebylex, arginfo_zrangebylex, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zrevrangebylex, arginfo_zrangebylex, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zlexcount, arginfo_key_min_max, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zremrangebylex, arginfo_key_min_max, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zunionstore, arginfo_zstore, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zinterstore, arginfo_zstore, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, zrem, arginfo_key_members, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, sort, arginfo_sort, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, object, arginfo_object, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, subscribe, arginfo_subscribe, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, psubscribe, arginfo_psubscribe, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, unsubscribe, arginfo_unsubscribe, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, punsubscribe, arginfo_punsubscribe, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, eval, arginfo_eval, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, evalsha, arginfo_evalsha, ZEND_ACC_PUBLIC)
     PHP_ME(RedisCluster, scan, arginfo_scan_cl, ZEND_ACC_PUBLIC)
     PHP_ME(RedisCluster, sscan, arginfo_kscan_cl, ZEND_ACC_PUBLIC)
     PHP_ME(RedisCluster, zscan, arginfo_kscan_cl, ZEND_ACC_PUBLIC)
     PHP_ME(RedisCluster, hscan, arginfo_kscan_cl, ZEND_ACC_PUBLIC)
    
-    PHP_ME(RedisCluster, getmode, NULL, ZEND_ACC_PUBLIC) 
-    PHP_ME(RedisCluster, getlasterror, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, clearlasterror, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, getoption, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, setoption, NULL, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, getmode, arginfo_void, ZEND_ACC_PUBLIC) 
+    PHP_ME(RedisCluster, getlasterror, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, clearlasterror, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, getoption, arginfo_getoption, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, setoption, arginfo_setoption, ZEND_ACC_PUBLIC)
     
-    PHP_ME(RedisCluster, _prefix, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, _serialize, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, _unserialize, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, _masters, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, _redir, NULL, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, _prefix, arginfo_key, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, _serialize, arginfo_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, _unserialize, arginfo_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, _masters, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, _redir, arginfo_void, ZEND_ACC_PUBLIC)
 
-    PHP_ME(RedisCluster, multi, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, exec, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, discard, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, watch, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, unwatch, NULL, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, multi, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, exec, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, discard, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, watch, arginfo_watch, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, unwatch, arginfo_void, ZEND_ACC_PUBLIC)
 
-    PHP_ME(RedisCluster, save, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, bgsave, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, flushdb, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, flushall, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, dbsize, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, bgrewriteaof, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, lastsave, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, info, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, role, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, time, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, randomkey, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, ping, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, echo, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, command, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, rawcommand, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, cluster, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, client, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, config, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, pubsub, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, script, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, slowlog, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, geoadd, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, geohash, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, geopos, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, geodist, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, georadius, NULL, ZEND_ACC_PUBLIC)
-    PHP_ME(RedisCluster, georadiusbymember, NULL, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, save, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, bgsave, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, flushdb, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, flushall, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, dbsize, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, bgrewriteaof, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, lastsave, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, info, arginfo_info, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, role, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, time, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, randomkey, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, ping, arginfo_void, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, echo, arginfo_echo, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, command, arginfo_command, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, rawcommand, arginfo_rawcommand, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, cluster, arginfo_cluster, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, client, arginfo_client, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, config, arginfo_config, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, pubsub, arginfo_pubsub, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, script, arginfo_script, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, slowlog, arginfo_slowlog, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, geoadd, arginfo_geoadd, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, geohash, arginfo_key_members, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, geopos, arginfo_key_members, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, geodist, arginfo_geodist, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, georadius, arginfo_georadius, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, georadiusbymember, arginfo_georadiusbymember, ZEND_ACC_PUBLIC)
     PHP_FE_END
 };
 
@@ -250,29 +284,6 @@ static void ht_free_node(zval *data)
 {
     redisClusterNode *node = *(redisClusterNode**)data;
     cluster_free_node(node);
-}
-
-/* Initialize/Register our RedisCluster exceptions */
-PHPAPI zend_class_entry *rediscluster_get_exception_base(int root TSRMLS_DC) {
-#if HAVE_SPL
-    if(!root) {
-        if(!spl_rte_ce) {
-            zend_class_entry *pce;
-
-            if ((pce = zend_hash_str_find_ptr(CG(class_table), "runtimeexception", sizeof("runtimeexception") - 1))) {
-                spl_rte_ce = pce;
-                return pce;
-            }
-        } else {
-            return spl_rte_ce;
-        }
-    }
-#endif
-#if (PHP_MAJOR_VERSION == 5) && (PHP_MINOR_VERSION < 2)
-    return zend_exception_get_default();
-#else
-    return zend_exception_get_default(TSRMLS_C);
-#endif
 }
 
 /* Create redisCluster context */
@@ -357,7 +368,7 @@ free_cluster_context(zend_object *object) {
     zend_hash_destroy(cluster->nodes);
     efree(cluster->nodes);
 
-    if(cluster->err) efree(cluster->err);
+    if (cluster->err) zend_string_release(cluster->err);
 
     zend_object_std_dtor(&cluster->std TSRMLS_CC);
 
@@ -437,6 +448,8 @@ void redis_cluster_load(redisCluster *c, char *name, int name_len TSRMLS_DC) {
             timeout = atof(Z_STRVAL_P(z_value));
         } else if (Z_TYPE_P(z_value) == IS_DOUBLE) {
             timeout = Z_DVAL_P(z_value);
+        } else if (Z_TYPE_P(z_value) == IS_LONG) {
+            timeout = Z_LVAL_P(z_value);
         }
     }
 
@@ -450,6 +463,8 @@ void redis_cluster_load(redisCluster *c, char *name, int name_len TSRMLS_DC) {
             read_timeout = atof(Z_STRVAL_P(z_value));
         } else if (Z_TYPE_P(z_value) == IS_DOUBLE) {
             read_timeout = Z_DVAL_P(z_value);
+        } else if (Z_TYPE_P(z_value) == IS_LONG) {
+            read_timeout = Z_LVAL_P(z_value);
         }
     }
 
@@ -608,8 +623,8 @@ static int get_key_val_ht(redisCluster *c, HashTable *ht, HashPosition *ptr,
 	zend_string *zkey;
 	switch (zend_hash_get_current_key_ex(ht, &zkey, &idx, ptr)) {
 		case HASH_KEY_IS_STRING:
-			kv->key_len = zkey->len;
-			kv->key = zkey->val;
+			kv->key_len = ZSTR_LEN(zkey);
+			kv->key = ZSTR_VAL(zkey);
 #endif
             break;
         case HASH_KEY_IS_LONG:
@@ -1027,7 +1042,7 @@ PHP_METHOD(RedisCluster, getset) {
 
 /* {{{ proto int RedisCluster::exists(string key) */
 PHP_METHOD(RedisCluster, exists) {
-    CLUSTER_PROCESS_KW_CMD("EXISTS", redis_key_cmd, cluster_1_resp, 1);
+    CLUSTER_PROCESS_CMD(exists, cluster_long_resp, 1);
 }
 /* }}} */
 
@@ -1039,7 +1054,7 @@ PHP_METHOD(RedisCluster, keys) {
     char *pat, *cmd;
     clusterReply *resp;
     zval zv, *z_ret = &zv;
-    int i, pat_free, cmd_len;
+    int i, cmd_len;
 
     if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s", &pat, &pat_len)
                              ==FAILURE)
@@ -1048,9 +1063,7 @@ PHP_METHOD(RedisCluster, keys) {
     }
 
     /* Prefix and then build our command */
-    pat_free = redis_key_prefix(c->flags, &pat, &pat_len);
-    cmd_len = redis_cmd_format_static(&cmd, "KEYS", "s", pat, pat_len);
-    if(pat_free) efree(pat);
+    cmd_len = redis_spprintf(c->flags, NULL TSRMLS_CC, &cmd, "KEYS", "k", pat, pat_len);
 
     array_init(z_ret);
 
@@ -1058,15 +1071,13 @@ PHP_METHOD(RedisCluster, keys) {
     c->readonly = CLUSTER_IS_ATOMIC(c);
 
     /* Iterate over our known nodes */
-    for(zend_hash_internal_pointer_reset(c->nodes);
-        (node = zend_hash_get_current_data_ptr(c->nodes)) != NULL;
-        zend_hash_move_forward(c->nodes))
-    {
+    ZEND_HASH_FOREACH_PTR(c->nodes, node) {
+        if (node == NULL) break;
         if (cluster_send_slot(c, node->slot, cmd, cmd_len, TYPE_MULTIBULK
                              TSRMLS_CC)<0)
         {
             php_error_docref(0 TSRMLS_CC, E_ERROR, "Can't send KEYS to %s:%d",
-                node->sock->host, node->sock->port);
+                ZSTR_VAL(node->sock->host), node->sock->port);
             efree(cmd);
             RETURN_FALSE;
         }
@@ -1075,7 +1086,7 @@ PHP_METHOD(RedisCluster, keys) {
         resp = cluster_read_resp(c TSRMLS_CC);
         if(!resp) {
             php_error_docref(0 TSRMLS_CC, E_WARNING, 
-                "Can't read response from %s:%d", node->sock->host, 
+                "Can't read response from %s:%d", ZSTR_VAL(node->sock->host), 
                 node->sock->port);
             continue;
         }
@@ -1093,12 +1104,12 @@ PHP_METHOD(RedisCluster, keys) {
 
         /* Free response, don't free data */
         cluster_free_reply(resp, 0);
-    }
+    } ZEND_HASH_FOREACH_END();
 
     efree(cmd);
 
     /* Return our keys */
-    RETURN_ZVAL(z_ret, 0, 1);
+    RETURN_ZVAL(z_ret, 1, 0);
 }
 /* }}} */
 
@@ -1128,7 +1139,13 @@ PHP_METHOD(RedisCluster, lset) {
 
 /* {{{ proto string RedisCluster::spop(string key) */
 PHP_METHOD(RedisCluster, spop) {
-    CLUSTER_PROCESS_KW_CMD("SPOP", redis_key_cmd, cluster_bulk_resp, 0);
+    if (ZEND_NUM_ARGS() == 1) {
+        CLUSTER_PROCESS_KW_CMD("SPOP", redis_key_cmd, cluster_bulk_resp, 0);
+    } else if (ZEND_NUM_ARGS() == 2) {
+        CLUSTER_PROCESS_KW_CMD("SPOP", redis_key_long_cmd, cluster_mbulk_resp, 0);
+    } else {
+        ZEND_WRONG_PARAM_COUNT();
+    }
 }
 /* }}} */
 
@@ -1467,6 +1484,13 @@ PHP_METHOD(RedisCluster, hmget) {
     CLUSTER_PROCESS_CMD(hmget, cluster_mbulk_assoc_resp, 1);
 }
 /* }}} */
+
+/* {{{ proto array RedisCluster::hstrlen(string key, string field) */
+PHP_METHOD(RedisCluster, hstrlen) {
+    CLUSTER_PROCESS_CMD(hstrlen, cluster_long_resp, 1);
+}
+/* }}} */
+
 
 /* {{{ proto string RedisCluster::dump(string key) */
 PHP_METHOD(RedisCluster, dump) {
@@ -1886,110 +1910,15 @@ PHP_METHOD(RedisCluster, punsubscribe) {
 }
 /* }}} */
 
-/* Parse arguments for EVAL or EVALSHA in the context of cluster.  If we aren't
- * provided any "keys" as arguments, the only choice is to send the command to
- * a random node in the cluster.  If we are passed key arguments the best we
- * can do is make sure they all map to the same "node", as we don't know what
- * the user is actually doing in the LUA source itself. */
-/* EVAL/EVALSHA */
-static void cluster_eval_cmd(INTERNAL_FUNCTION_PARAMETERS, redisCluster *c,
-                            char *kw, int kw_len)
-{
-    redisClusterNode *node=NULL;
-    char *lua, *key;
-    int key_free, args_count=0;
-    strlen_t key_len;
-    zval *z_arr=NULL, *z_ele;
-    HashTable *ht_arr;
-    zend_long num_keys = 0;
-    short slot = 0;
-    smart_string cmdstr = {0};
-    strlen_t lua_len;
-    zend_string *zstr;
-
-    /* Parse args */
-    if(zend_parse_parameters(ZEND_NUM_ARGS() TSRMLS_CC, "s|al", &lua, &lua_len,
-                             &z_arr, &num_keys)==FAILURE)
-    {
-        RETURN_FALSE;
-    }
-
-    /* Grab arg count */
-    if(z_arr != NULL) {
-        ht_arr = Z_ARRVAL_P(z_arr);
-        args_count = zend_hash_num_elements(ht_arr);
-    }
-
-    /* Format header, add script or SHA, and the number of args which are keys */
-    redis_cmd_init_sstr(&cmdstr, 2 + args_count, kw, kw_len);
-    redis_cmd_append_sstr(&cmdstr, lua, lua_len);
-    redis_cmd_append_sstr_long(&cmdstr, num_keys);
-
-    // Iterate over our args if we have any
-    if(args_count > 0) {
-		ZEND_HASH_FOREACH_VAL(ht_arr, z_ele) {
-            zstr = zval_get_string(z_ele);
-            key = zstr->val;
-            key_len = zstr->len;
-
-            /* If we're still on a key, prefix it check node */
-            if(num_keys-- > 0) {
-                key_free = redis_key_prefix(c->flags, &key, &key_len);
-                slot = cluster_hash_key(key, key_len);
-
-                /* validate that this key maps to the same node */
-                if(node && c->master[slot] != node) {
-                    zend_string_release(zstr);
-                    if (key_free) efree(key);
-                    php_error_docref(NULL TSRMLS_CC, E_WARNING,
-                        "Keys appear to map to different nodes");
-                    RETURN_FALSE;
-                }
-
-                node = c->master[slot];
-            } else {
-                key_free = 0;
-            }
-
-            /* Append this key/argument */
-            redis_cmd_append_sstr(&cmdstr, key, key_len);
-
-            zend_string_release(zstr);
-            /* Free key if we prefixed */
-            if(key_free) efree(key);
-        } ZEND_HASH_FOREACH_END();
-    } else {
-        /* Pick a slot at random, we're being told there are no keys */
-        slot = rand() % REDIS_CLUSTER_MOD;
-    }
-
-    if(cluster_send_command(c, slot, cmdstr.c, cmdstr.len TSRMLS_CC)<0) {
-        efree(cmdstr.c);
-        RETURN_FALSE;
-    }
-
-    if(CLUSTER_IS_ATOMIC(c)) {
-        cluster_variant_resp(INTERNAL_FUNCTION_PARAM_PASSTHRU, c, NULL);
-    } else {
-        void *ctx = NULL;
-        CLUSTER_ENQUEUE_RESPONSE(c, slot, cluster_variant_resp, ctx);
-        RETVAL_ZVAL(getThis(), 1, 0);
-    }
-
-    efree(cmdstr.c);
-}
-
 /* {{{ proto mixed RedisCluster::eval(string script, [array args, int numkeys) */
 PHP_METHOD(RedisCluster, eval) {
-    cluster_eval_cmd(INTERNAL_FUNCTION_PARAM_PASSTHRU, GET_CONTEXT(), 
-        "EVAL", 4);
+    CLUSTER_PROCESS_KW_CMD("EVAL", redis_eval_cmd, cluster_variant_resp, 0);
 }
 /* }}} */
 
 /* {{{ proto mixed RedisCluster::evalsha(string sha, [array args, int numkeys]) */
 PHP_METHOD(RedisCluster, evalsha) {
-    cluster_eval_cmd(INTERNAL_FUNCTION_PARAM_PASSTHRU, GET_CONTEXT(), 
-        "EVALSHA", 7);
+    CLUSTER_PROCESS_KW_CMD("EVALSHA", redis_eval_cmd, cluster_variant_resp, 0);
 }
 /* }}} */
 
@@ -2007,11 +1936,10 @@ PHP_METHOD(RedisCluster, getmode) {
 PHP_METHOD(RedisCluster, getlasterror) {
     redisCluster *c = GET_CONTEXT();
 
-    if(c->err != NULL && c->err_len > 0) {
-        RETURN_STRINGL(c->err, c->err_len);
-    } else {
-        RETURN_NULL();
+    if (c->err) {
+        RETURN_STRINGL(ZSTR_VAL(c->err), ZSTR_LEN(c->err));
     }
+    RETURN_NULL();
 }
 /* }}} */
 
@@ -2019,9 +1947,10 @@ PHP_METHOD(RedisCluster, getlasterror) {
 PHP_METHOD(RedisCluster, clearlasterror) {
     redisCluster *c = GET_CONTEXT();
     
-    if (c->err) efree(c->err);
-    c->err = NULL;
-    c->err_len = 0;
+    if (c->err) {
+        zend_string_release(c->err);
+        c->err = NULL;
+    }
     
     RETURN_TRUE;
 }
@@ -2067,17 +1996,11 @@ PHP_METHOD(RedisCluster, _masters) {
     redisCluster *c = GET_CONTEXT();
     redisClusterNode *node;
     zval zv, *z_ret = &zv;
-    char *host;
-    short port;
 
     array_init(z_ret);
 
-    for(zend_hash_internal_pointer_reset(c->nodes);
-        (node = zend_hash_get_current_data_ptr(c->nodes)) != NULL;
-        zend_hash_move_forward(c->nodes))
-    {
-        host = node->sock->host;
-        port = node->sock->port;
+    ZEND_HASH_FOREACH_PTR(c->nodes, node) {
+        if (node == NULL) break;
 
         zval z, *z_sub = &z;
 #if (PHP_MAJOR_VERSION < 7)
@@ -2085,12 +2008,12 @@ PHP_METHOD(RedisCluster, _masters) {
 #endif
         array_init(z_sub);
 
-        add_next_index_stringl(z_sub, host, strlen(host));
-        add_next_index_long(z_sub, port);
+        add_next_index_stringl(z_sub, ZSTR_VAL(node->sock->host), ZSTR_LEN(node->sock->host));
+        add_next_index_long(z_sub, node->sock->port);
         add_next_index_zval(z_ret, z_sub);
-    }
+    } ZEND_HASH_FOREACH_END();
 
-    RETVAL_ZVAL(z_ret, 0, 1);
+    RETVAL_ZVAL(z_ret, 1, 0);
 }
 
 PHP_METHOD(RedisCluster, _redir) {
@@ -2165,7 +2088,7 @@ PHP_METHOD(RedisCluster, watch) {
         zstr = zval_get_string(&z_args[i]);
 
         // Add this key to our distribution handler
-        if (cluster_dist_add_key(c, ht_dist, zstr->val, zstr->len, NULL) == FAILURE) {
+        if (cluster_dist_add_key(c, ht_dist, ZSTR_VAL(zstr), ZSTR_LEN(zstr), NULL) == FAILURE) {
             zend_throw_exception(redis_cluster_exception_ce,
                 "Can't issue WATCH command as the keyspace isn't fully mapped",
                 0 TSRMLS_CC);
@@ -2176,18 +2099,17 @@ PHP_METHOD(RedisCluster, watch) {
     }
 
     // Iterate over each node we'll be sending commands to
-    for(zend_hash_internal_pointer_reset(ht_dist);
-		zend_hash_get_current_key(ht_dist, NULL, &slot) == HASH_KEY_IS_LONG;
-        zend_hash_move_forward(ht_dist))
-    {
+    ZEND_HASH_FOREACH_PTR(ht_dist, dl) {
         // Grab the clusterDistList pointer itself
-        if ((dl = zend_hash_get_current_data_ptr(ht_dist)) == NULL) {
+        if (dl == NULL) {
             zend_throw_exception(redis_cluster_exception_ce,
                 "Internal error in a PHP HashTable", 0 TSRMLS_CC);
             cluster_dist_free(ht_dist);
             efree(z_args);
             efree(cmd.c);
             RETURN_FALSE;
+        } else if (zend_hash_get_current_key(ht_dist, NULL, &slot) != HASH_KEY_IS_LONG) {
+            break;
         }
 
         // Construct our watch command for this node
@@ -2207,7 +2129,7 @@ PHP_METHOD(RedisCluster, watch) {
 
         // Zero out our command buffer
         cmd.len = 0;
-    }
+    } ZEND_HASH_FOREACH_END();
 
     // Cleanup
     cluster_dist_free(ht_dist);
@@ -2319,8 +2241,8 @@ cluster_cmd_get_slot(redisCluster *c, zval *z_arg TSRMLS_DC)
     {
         /* Allow for any scalar here */
         zstr = zval_get_string(z_arg);
-        key = zstr->val;
-        key_len = zstr->len;
+        key = ZSTR_VAL(zstr);
+        key_len = ZSTR_LEN(zstr);
 
         /* Hash it */
         key_free = redis_key_prefix(c->flags, &key, &key_len);
@@ -2374,7 +2296,7 @@ cluster_empty_node_cmd(INTERNAL_FUNCTION_PARAMETERS, char *kw,
     }
 
     // Construct our command
-    cmd_len = redis_cmd_format_static(&cmd, kw, "");
+    cmd_len = redis_spprintf(NULL, NULL TSRMLS_CC, &cmd, kw, "");
 
     // Kick off our command
     if(cluster_send_slot(c, slot, cmd, cmd_len, reply_type TSRMLS_CC)<0) {
@@ -2436,7 +2358,7 @@ static void cluster_raw_cmd(INTERNAL_FUNCTION_PARAMETERS, char *kw, int kw_len)
     /* Iterate, appending args */
     for(i=1;i<argc;i++) {
         zend_string *zstr = zval_get_string(&z_args[i]);
-        redis_cmd_append_sstr(&cmd, zstr->val, zstr->len);
+        redis_cmd_append_sstr(&cmd, ZSTR_VAL(zstr), ZSTR_LEN(zstr));
         zend_string_release(zstr);
     }
 
@@ -2729,14 +2651,14 @@ PHP_METHOD(RedisCluster, info) {
     c->readonly = 0;
 
     slot = cluster_cmd_get_slot(c, z_arg TSRMLS_CC);
-    if(slot<0) {
+    if (slot < 0) {
         RETURN_FALSE;
     }
 
-    if(opt != NULL) {
-        cmd_len = redis_cmd_format_static(&cmd, "INFO", "s", opt, opt_len);
+    if (opt != NULL) {
+        cmd_len = redis_spprintf(NULL, NULL TSRMLS_CC, &cmd, "INFO", "s", opt, opt_len);
     } else {
-        cmd_len = redis_cmd_format_static(&cmd, "INFO", "");
+        cmd_len = redis_spprintf(NULL, NULL TSRMLS_CC, &cmd, "INFO", "");
     }
 
     rtype = CLUSTER_IS_ATOMIC(c) ? TYPE_BULK : TYPE_LINE;
@@ -2803,10 +2725,11 @@ PHP_METHOD(RedisCluster, client) {
 
     /* Construct the command */
     if (ZEND_NUM_ARGS() == 3) {
-        cmd_len = redis_cmd_format_static(&cmd, "CLIENT", "ss", opt, opt_len,
-            arg, arg_len);
+        cmd_len = redis_spprintf(NULL, NULL TSRMLS_CC, &cmd, "CLIENT", "ss",
+            opt, opt_len, arg, arg_len);
     } else if(ZEND_NUM_ARGS() == 2) {
-        cmd_len = redis_cmd_format_static(&cmd, "CLIENT", "s", opt, opt_len);
+        cmd_len = redis_spprintf(NULL, NULL TSRMLS_CC, &cmd, "CLIENT", "s",
+            opt, opt_len);
     } else {
         zend_wrong_param_count(TSRMLS_C);
         RETURN_FALSE;
@@ -2960,7 +2883,7 @@ PHP_METHOD(RedisCluster, echo) {
     }
 
     /* Construct our command */
-    cmd_len = redis_cmd_format_static(&cmd, "ECHO", "s", msg, msg_len);
+    cmd_len = redis_spprintf(NULL, NULL TSRMLS_CC, &cmd, "ECHO", "s", msg, msg_len);
 
     /* Send it off */
     rtype = CLUSTER_IS_ATOMIC(c) ? TYPE_BULK : TYPE_LINE;
