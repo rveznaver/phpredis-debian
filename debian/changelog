@@ -1,3 +1,10 @@
+php-redis (3.1.4~rc1.really.3.1.2-1) unstable; urgency=medium
+
+  * New upstream version 3.1.4~rc1.really.3.1.2
+  * This is downgrade to 3.1.2 again.
+
+ -- Ondřej Surý <ondrej@debian.org>  Tue, 12 Sep 2017 08:15:43 +0200
+
 php-redis (3.1.4~rc1-1) unstable; urgency=medium
 
   * New upstream version 3.1.4~rc1
