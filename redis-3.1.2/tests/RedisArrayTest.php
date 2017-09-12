@@ -460,8 +460,8 @@ class Redis_Multi_Exec_Test extends TestSuite {
             ->exec();
 
         $this->assertTrue($out[0] === 2);
-        $this->assertEquals(0, $this->ra->exists('1_{employee:joe}_group'));
-        $this->assertEquals(0, $this->ra->exists('1_{employee:joe}_salary'));
+        $this->assertTrue($this->ra->exists('1_{employee:joe}_group') === FALSE);
+        $this->assertTrue($this->ra->exists('1_{employee:joe}_salary') === FALSE);
     }
 
     public function testDiscard() {
@@ -548,7 +548,7 @@ function run_tests($className, $str_filter, $str_host) {
         $serverList = Array("$str_host:6379", "$str_host:6380", "$str_host:6381", "$str_host:6382");
 
         // run
-        return TestSuite::run($className, $str_filter);
+        TestSuite::run($className, $str_filter);
 }
 
 ?>
