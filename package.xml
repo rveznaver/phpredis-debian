@@ -22,11 +22,11 @@
   <email>p.yatsukhnenko@gmail.com</email>
   <active>yes</active>
  </lead>
- <date>2017-09-27</date>
- <time>06:33:58</time>
+ <date>2018-01-03</date>
+ <time>09:08:16</time>
  <version>
-  <release>3.1.4</release>
-  <api>3.1.4</api>
+  <release>3.1.6</release>
+  <api>3.1.6</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,32 +34,10 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 3.1.4
+phpredis 3.1.6
 
-The primary new feature phpredis 3.1.4 is the ability to send MULTI .. EXEC blocks in pipeline mode.  There are
-also many bugfixes and minor improvements to the api, listed below:
-
-* Allow mixing MULTI and PIPELINE modes (experimental)!  [5874b0] (Pavlo Yatsukhnenko)
-
-* Added integration for coverty static analysis and fixed several warnings 
-  [faac8b0, eff7398, 4766c25, 0438ab4, 1e0b065, 733732a, 26eeda5, 735025, 42f1c9, af71d4] (Pavlo Yatsukhnenko)
-* Fixed link to redis cluster documentation [3b0b06] (Pavlo Yatsukhnenko)
-* Remove unused PHP_RINIT and PHP_RSHUTDOWN functions [c760bf] (Pavlo Yatsukhnenko)
-* Removed duplicate HGET in redis array hash table, formatting [d0b9c5] (Pavlo Yatsukhnenko)
-* Treat NULL bulk as success for session read [659450] (Pavlo Yatsukhnenko)
-* Refactor redis_send_discard [ea15ce] (Pavlo Yatsukhnenko)
-* Updated runtime exception handling [8dcaa4, 7c1407] (Pavlo Yatsukhnenko)
-* Added a github issue template [61aba9] (Pavlo Yatsukhnenko)
-* Initialize gc member of zend_string [37f569) (Pavlo Yatsukhnenko)
-* Fix valgrind warnings [471ce07, 1ab89e1, b624a8b] (Pavlo Yatsukhnenko)
-* Fix php5/php7 compatibility layer [1ab89e, 4e3225] (Pavlo Yatsukhnenko)
-* Fix typo in README.markdown [e47e44] (Mark Shehata)
-* Improve redis array rehash [577a91] (Pavlo Yatsukhnenko)
-* Change redis array pure_cmds from zval to hashtable [a56ed7] (Pavlo Yatsukhnenko)
-* Don&apos;t try to set TCP_NODELAY on a unix socket and don&apos;t warn on multiple
-  calls to pipeline [d11798, 77aeba] (Michael Grunder)
-* Use zend_string rather than char* for various context fields (err, prefix, etc) [2bf7b2] (Pavlo Yatsukhnenko)
-* Various other library fixes [142b51, 4452f6, e672f4, 658ee3, c9df77, 4a0a46] (Pavlo Yatsukhnenko)
+This release conains only fix of RedisArray distributor hashing function
+which was broken in 3.1.4. Huge thanks to @rexchen123
  </notes>
  <contents>
   <dir name="/">
@@ -78,22 +56,22 @@ also many bugfixes and minor improvements to the api, listed below:
    <file md5sum="3de6221eef4f2f4f9b216965006a445b" name="config.m4" role="src" />
    <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
    <file md5sum="e25f9e41729bf9be62fbba6d991be31c" name="common.h" role="src" />
-   <file md5sum="f7e3a8f44dcec0e78820b87a921b9e8f" name="library.c" role="src" />
+   <file md5sum="4f907555267800f7a0f057a8d3497729" name="library.c" role="src" />
    <file md5sum="35993df36fb32c53bd9abfccac340fcc" name="library.h" role="src" />
-   <file md5sum="d9516cdb7301b469271527b45d469145" name="php_redis.h" role="src" />
-   <file md5sum="b7d5e6710c675d60de09a1912a57b720" name="redis_array.c" role="src" />
+   <file md5sum="4fcc39b7f368aeb6f89f47d9e9423521" name="php_redis.h" role="src" />
+   <file md5sum="4e84a807d1dff2683de23e3d82f62524" name="redis_array.c" role="src" />
    <file md5sum="0a32d0d234cea8032d79ff9372939425" name="redis_array.h" role="src" />
-   <file md5sum="258adb1f520937401d8cfb5e3b44eacc" name="redis_array_impl.c" role="src" />
+   <file md5sum="090a189a8040f38533ae1e3cad883dc3" name="redis_array_impl.c" role="src" />
    <file md5sum="3dd14a55fa5d17280b4cde7c221a8644" name="redis_array_impl.h" role="src" />
-   <file md5sum="6a59281f3513c70479b29f9134b67095" name="redis_cluster.c" role="src" />
+   <file md5sum="949cd116b0f03d149c68ca14722f170a" name="redis_cluster.c" role="src" />
    <file md5sum="b71f7ab02995e1b60411532c68c708b6" name="redis_cluster.h" role="src" />
-   <file md5sum="b8feff18cb0e6d20de60cdb2b1e8ef88" name="cluster_library.c" role="src" />
+   <file md5sum="3f31cc6a7be35eef2c640e7402011ea5" name="cluster_library.c" role="src" />
    <file md5sum="a82f89c38b420a5ed3d97abe949486e0" name="cluster_library.h" role="src" />
    <file md5sum="c097faecb5f92c8ed4379362fbde6f12" name="redis_commands.c" role="src" />
    <file md5sum="52a87581104a63761776547518cb9916" name="redis_commands.h" role="src" />
-   <file md5sum="8dfab3b95b8c25855c337ce2f7602efc" name="redis.c" role="src" />
+   <file md5sum="b7792f68f253c396aede8cceee80747f" name="redis.c" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="5176222766c5e308a8e03143d179316d" name="redis_session.c" role="src" />
+   <file md5sum="7c0bbd50b84a1de30cc8e55072e239ce" name="redis_session.c" role="src" />
    <file md5sum="be7c5140b93be49b39eb0a91bc5ed303" name="redis_session.h" role="src" />
   </dir>
  </contents>
@@ -113,6 +91,46 @@ also many bugfixes and minor improvements to the api, listed below:
   <configureoption default="no" name="enable-redis-igbinary" prompt="enable igbinary serializer support?" />
  </extsrcrelease>
  <changelog>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>3.1.6</release>
+    <api>3.1.6</api>
+   </version>
+   <date>2018-01-03</date>
+   <notes>
+phpredis 3.1.6
+
+This release conains only fix of RedisArray distributor hashing function
+which was broken in 3.1.4. Huge thanks to @rexchen123
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>3.1.5</release>
+    <api>3.1.5</api>
+   </version>
+   <date>2017-12-20</date>
+   <notes>
+phpredis 3.1.5
+
+This is interim release which contains only bug fixes.
+
+* Fix segfault when extending Redis class in PHP 5 [d23eff] (Pavlo Yatsukhnenko)
+* Fix RedisCluster constructor with PHP 7 strict scalar type [5c21d7] (Pavlo Yatsukhnenko)
+* Allow to use empty string as persistant_id [344de5] (Pavlo Yatsukhnenko)
+* Fix cluster_init_seeds. [db1347] (@adlagares)
+* Fix z_seeds may be a reference [42581a] (@janic716)
+* PHP &gt;=7.3 uses zend_string for php_url elements [b566fb] (@fmk)
+   </notes>
+  </release>
   <release>
    <stability>
     <release>stable</release>
