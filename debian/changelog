@@ -1,3 +1,10 @@
+php-redis (3.1.6-1) unstable; urgency=medium
+
+  * Update the Vcs-* to salsa.d.o
+  * New upstream version 3.1.6
+
+ -- Ondřej Surý <ondrej@debian.org>  Thu, 04 Jan 2018 15:13:14 +0000
+
 php-redis (3.1.4-1) unstable; urgency=medium
 
   * New upstream version 3.1.4
