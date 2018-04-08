@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<package packagerversion="1.10.1" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
+<package packagerversion="1.10.5" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
  <name>redis</name>
  <channel>pecl.php.net</channel>
  <summary>PHP extension for interfacing with Redis</summary>
@@ -22,11 +22,11 @@
   <email>p.yatsukhnenko@gmail.com</email>
   <active>yes</active>
  </lead>
- <date>2018-01-03</date>
- <time>09:08:16</time>
+ <date>2018-03-17</date>
+ <time>12:08:48</time>
  <version>
-  <release>3.1.6</release>
-  <api>3.1.6</api>
+  <release>4.0.0</release>
+  <api>4.0.0</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,44 +34,67 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 3.1.6
+phpredis 4.0.0
 
-This release conains only fix of RedisArray distributor hashing function
-which was broken in 3.1.4. Huge thanks to @rexchen123
+*** WARNING! THIS RELEASE CONTAINS BRAKING API CHANGES! ***
+
+* Add proper ARGINFO for all methods. (Pavlo Yatsukhnenko, Michael Grunder)
+* Let EXISTS take multiple keys [cccc39] (Michael Grunder)
+* Use zend_string as returning value for ra_extract_key and ra_call_extractor [9cd05911] (Pavlo Yatsukhnenko)
+* Implement SWAPDB and UNLINK commands [84f1f28b, 9e65c429] (Michael Grunder)
+* Return real connection error as exception [5b9c0c60] (Pavlo Yatsukhnenko, Michael Grunder)
+* Disallow using empty string as session name. [485db46f] (Pavlo Yatsukhnenko)
+* Use zend_string for storing auth and prefix members [4b8336f7] (Pavlo Yatsukhnenko)
+* The element of z_seeds may be a reference on php7 [367bc6aa, 1e63717a] (@janic716)
+* Avoid connection in helper methods [91e9cfe1] (Pavlo Yatsukhnenko)
+* Add tcp_keepalive option to redis sock [68c58513, 5101172a, 010336d5, 51e48729] (@git-hulk, Michael Grunder)
+* More robust GEORADIUS COUNT validation [f7edee5d] (Michael Grunder)
+* Add LZF compression (experimental) [e2c51251, 8cb2d5bd, 8657557] (Pavlo Yatsukhnenko)
+* Allow to use empty string as persistant_id [ec4fd1bd] (Pavlo Yatsukhnenko)
+* Don&apos;t use convert_to_string in redis_hmget_cmd [99335d6] (Pavlo Yatsukhnenko)
+* Allow mixing MULTI and PIPELINE modes (experimental) [5874b0] (Pavlo Yatsukhnenko)
+* PHP &gt;=7.3.0 uses zend_string to store `php_url` elements [b566fb44] (@fmk)
+* Documentation improvements (Michael Grunder, @TomA-R)
  </notes>
  <contents>
   <dir name="/">
-   <file md5sum="5e501f3e24d6d7547cccf7da80a3695d" name="tests/RedisArrayTest.php" role="test" />
-   <file md5sum="4bb1568b495fbd4abcb13325511d8df9" name="tests/RedisClusterTest.php" role="test" />
-   <file md5sum="e8cf36063e47e516aa3da579a2018d31" name="tests/RedisTest.php" role="test" />
+   <file md5sum="7d8cd4a383dc44cb3899ded5ce12f869" name="liblzf/LICENSE" role="doc" />
+   <file md5sum="551f9008e79f35cad9c5cd0354e53da1" name="liblzf/README" role="doc" />
+   <file md5sum="68942338136ce96eed98e2512cb8a36e" name="liblzf/lzf.h" role="src" />
+   <file md5sum="91a34efea468bc5c6796275f30b12c4b" name="liblzf/lzfP.h" role="src" />
+   <file md5sum="f56a91842e1a56820efe3f35fcfa486e" name="liblzf/lzf_c.c" role="src" />
+   <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
+   <file md5sum="095ac7725a312bd42cf6f6b10b1a81d7" name="tests/RedisArrayTest.php" role="test" />
+   <file md5sum="c768012142e15f17136d8c5d87208d6f" name="tests/RedisClusterTest.php" role="test" />
+   <file md5sum="75ddac5ad812739ecbf96443c952d0f4" name="tests/RedisTest.php" role="test" />
    <file md5sum="b30cbbc1bddbae2492f3b29e17fb37b3" name="tests/TestRedis.php" role="test" />
    <file md5sum="54398300f313c5ecf2c2375da36fe9e6" name="tests/TestSuite.php" role="test" />
    <file md5sum="91a9744e1472465cda5133f1bd4bf2eb" name="tests/make-cluster.sh" role="test" />
    <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
-   <file md5sum="74e56eb18ac1ff15b14f799b8942e492" name="README.markdown" role="doc" />
-   <file md5sum="a8b78c443182521eb6f4df5557341eea" name="arrays.markdown" role="doc" />
-   <file md5sum="5a2ed7254973235d8fcdd8f225772182" name="cluster.markdown" role="doc" />
-   <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
-   <file md5sum="3de6221eef4f2f4f9b216965006a445b" name="config.m4" role="src" />
-   <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
-   <file md5sum="e25f9e41729bf9be62fbba6d991be31c" name="common.h" role="src" />
-   <file md5sum="4f907555267800f7a0f057a8d3497729" name="library.c" role="src" />
-   <file md5sum="35993df36fb32c53bd9abfccac340fcc" name="library.h" role="src" />
-   <file md5sum="4fcc39b7f368aeb6f89f47d9e9423521" name="php_redis.h" role="src" />
-   <file md5sum="4e84a807d1dff2683de23e3d82f62524" name="redis_array.c" role="src" />
-   <file md5sum="0a32d0d234cea8032d79ff9372939425" name="redis_array.h" role="src" />
-   <file md5sum="090a189a8040f38533ae1e3cad883dc3" name="redis_array_impl.c" role="src" />
-   <file md5sum="3dd14a55fa5d17280b4cde7c221a8644" name="redis_array_impl.h" role="src" />
-   <file md5sum="949cd116b0f03d149c68ca14722f170a" name="redis_cluster.c" role="src" />
-   <file md5sum="b71f7ab02995e1b60411532c68c708b6" name="redis_cluster.h" role="src" />
-   <file md5sum="3f31cc6a7be35eef2c640e7402011ea5" name="cluster_library.c" role="src" />
+   <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
+   <file md5sum="cba6e8805305fa0a8d5fa9a72a70ecab" name="README.markdown" role="doc" />
+   <file md5sum="a8b78c443182521eb6f4df5557341eea" name="arrays.markdown" role="doc" />
+   <file md5sum="562be19db83d426f3ee90ee5358a2a6e" name="cluster.markdown" role="doc" />
+   <file md5sum="9575139a3d2e6b8555403f840d89d2d6" name="cluster_library.c" role="src" />
    <file md5sum="a82f89c38b420a5ed3d97abe949486e0" name="cluster_library.h" role="src" />
-   <file md5sum="c097faecb5f92c8ed4379362fbde6f12" name="redis_commands.c" role="src" />
-   <file md5sum="52a87581104a63761776547518cb9916" name="redis_commands.h" role="src" />
-   <file md5sum="b7792f68f253c396aede8cceee80747f" name="redis.c" role="src" />
+   <file md5sum="f585eaa5256e88971d47674e05ac6a23" name="common.h" role="src" />
+   <file md5sum="f752326793ecde2d25658e4cd9f57fea" name="config.m4" role="src" />
+   <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="7c0bbd50b84a1de30cc8e55072e239ce" name="redis_session.c" role="src" />
+   <file md5sum="1c20922d2f27ae54c0169d955193f028" name="library.c" role="src" />
+   <file md5sum="65498c9051b6239199f22881658588cb" name="library.h" role="src" />
+   <file md5sum="78a67d21aaf539b32b0fe247f889386c" name="php_redis.h" role="src" />
+   <file md5sum="b519d99d492379f4cc3361d45be2cbef" name="redis.c" role="src" />
+   <file md5sum="a4672d7871acfaec05486a6601413cc2" name="redis_array.c" role="src" />
+   <file md5sum="1ceadbd903339392bb76a548eb434b22" name="redis_array.h" role="src" />
+   <file md5sum="a39abfaac7f7071112e288240c0a788c" name="redis_array_impl.c" role="src" />
+   <file md5sum="3dd14a55fa5d17280b4cde7c221a8644" name="redis_array_impl.h" role="src" />
+   <file md5sum="1f874b54f8b0f005654b6da1ad715bae" name="redis_cluster.c" role="src" />
+   <file md5sum="2c8011eb51e4a07ca29e5993ff86867b" name="redis_cluster.h" role="src" />
+   <file md5sum="26a97b01e9032dada25206f5322b7c8e" name="redis_commands.c" role="src" />
+   <file md5sum="af17aba64498e158ff2cd0223ca3569e" name="redis_commands.h" role="src" />
+   <file md5sum="87ead1d7f10d5eaa86f2cdd37d755a3e" name="redis_session.c" role="src" />
    <file md5sum="be7c5140b93be49b39eb0a91bc5ed303" name="redis_session.h" role="src" />
   </dir>
  </contents>
@@ -89,8 +112,43 @@ which was broken in 3.1.4. Huge thanks to @rexchen123
  <providesextension>redis</providesextension>
  <extsrcrelease>
   <configureoption default="no" name="enable-redis-igbinary" prompt="enable igbinary serializer support?" />
+  <configureoption default="no" name="enable-redis-lzf" prompt="enable lzf compression support?" />
  </extsrcrelease>
  <changelog>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>4.0.0</release>
+    <api>4.0.0</api>
+   </version>
+   <date>2018-03-17</date>
+   <notes>
+phpredis 4.0.0
+
+*** WARNING! THIS RELEASE CONTAINS BRAKING API CHANGES! ***
+
+* Add proper ARGINFO for all methods. (Pavlo Yatsukhnenko, Michael Grunder)
+* Let EXISTS take multiple keys [cccc39] (Michael Grunder)
+* Use zend_string as returning value for ra_extract_key and ra_call_extractor [9cd05911] (Pavlo Yatsukhnenko)
+* Implement SWAPDB and UNLINK commands [84f1f28b, 9e65c429] (Michael Grunder)
+* Return real connection error as exception [5b9c0c60] (Pavlo Yatsukhnenko, Michael Grunder)
+* Disallow using empty string as session name. [485db46f] (Pavlo Yatsukhnenko)
+* Use zend_string for storing auth and prefix members [4b8336f7] (Pavlo Yatsukhnenko)
+* The element of z_seeds may be a reference on php7 [367bc6aa, 1e63717a] (@janic716)
+* Avoid connection in helper methods [91e9cfe1] (Pavlo Yatsukhnenko)
+* Add tcp_keepalive option to redis sock [68c58513, 5101172a, 010336d5, 51e48729] (@git-hulk, Michael Grunder)
+* More robust GEORADIUS COUNT validation [f7edee5d] (Michael Grunder)
+* Add LZF compression (experimental) [e2c51251, 8cb2d5bd, 8657557] (Pavlo Yatsukhnenko)
+* Allow to use empty string as persistant_id [ec4fd1bd] (Pavlo Yatsukhnenko)
+* Don&apos;t use convert_to_string in redis_hmget_cmd [99335d6] (Pavlo Yatsukhnenko)
+* Allow mixing MULTI and PIPELINE modes (experimental) [5874b0] (Pavlo Yatsukhnenko)
+* PHP &gt;=7.3.0 uses zend_string to store `php_url` elements [b566fb44] (@fmk)
+* Documentation improvements (Michael Grunder, @TomA-R)
+   </notes>
+  </release>
   <release>
    <stability>
     <release>stable</release>
