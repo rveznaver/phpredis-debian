@@ -91,10 +91,15 @@ dnl Check for igbinary
       PHP_SUBST(REDIS_SHARED_LIBADD)
     else
       PHP_ADD_INCLUDE(liblzf)
-      PHP_ADD_INCLUDE($ext_srcdir/liblzf)
+      PHP_ADD_INCLUDE($srcdir/liblzf)
       PHP_ADD_BUILD_DIR(liblzf)
       lzf_sources="liblzf/lzf_c.c liblzf/lzf_d.c"
     fi
+  fi
+
+  AC_CHECK_PROG([GIT], [git], [yes], [no])
+  if test "$GIT" == "yes" && test -d "$srcdir/.git"; then
+    AC_DEFINE_UNQUOTED(GIT_REVISION, ["$(git log -1 --format=%H)"], [ ])
   fi
 
   dnl # --with-redis -> check with-path
