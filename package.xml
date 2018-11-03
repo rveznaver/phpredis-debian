@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<package packagerversion="1.10.5" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
+<package packagerversion="1.10.6" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
  <name>redis</name>
  <channel>pecl.php.net</channel>
  <summary>PHP extension for interfacing with Redis</summary>
@@ -22,26 +22,37 @@
   <email>p.yatsukhnenko@gmail.com</email>
   <active>yes</active>
  </lead>
- <date>2018-08-01</date>
- <time>06:42:37</time>
+ <date>2018-10-26</date>
+ <time>08:32:32</time>
  <version>
-  <release>4.1.1</release>
-  <api>4.1.1</api>
+  <release>4.2.0RC2</release>
+  <api>4.2.0RC2</api>
  </version>
  <stability>
-  <release>stable</release>
-  <api>stable</api>
+  <release>beta</release>
+  <api>beta</api>
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 4.1.1
+phpredis 4.2.0RC2
 
-This release contains only bugfixes and documentation improvements
+The main feature of this release is new Streams API implemented by Michael Grunder.
 
-* Fix arginfo for Redis::set method [0c5e7f4d] (Pavlo Yatsukhnenko)
-* Fix compression in RedisCluster [a53e1a34] (Pavlo Yatsukhnenko)
-* Fix TravisCI builds [9bf32d30] (@jrchamp)
-* Highlight php codes in documentation [c3b023b0] (@ackintosh)
+* Streams API [2c9e0572] (Michael Grunder)
+* Fix incorrect arginfo for `Redis::sRem` and `Redis::multi` [25b043ce] (Pavlo Yatsukhnenko)
+* Update STREAM API to handle STATUS -&gt; BULK reply change [0b97ec37] (Michael Grunder)
+* Treat a -1 response from cluster_check_response as a timeout. [27df9220, 07ef7f4e, d1172426] (Michael Grunder)
+* Use a ZSET insted of SET for EVAL tests [2e412373] (Michael Grunder)
+* Missing space between command and args [0af2a7fe] (@remicollet)
+* Reset the socket after a timeout to make sure no wrong data is received [cd6ebc6d] (@marcdejonge)
+* Modify session testing logic [bfd27471] (Michael Grunder)
+* Allow &apos;-&apos; and &apos;+&apos; arguments and add tests for zLexCount and zRemRangeByLex [d4a08697] (Michael Grunder)
+* Fix printf format warnings [dcde9331] (Pavlo Yatsukhnenko)
+* Session module is required [58bd8cc8] (@remicollet)
+* Set default values for ini entries [e206ce9c] (Pavlo Yatsukhnenko)
+* Display ini entries in output of phpinfo [908ac4b3] (Pavlo Yatsukhnenko)
+* Persistant connections can be closed via close method + change reconnection logic [1d997873] (Pavlo Yatsukhnenko)
+* Documentation improvements (@mg, @elcheco, @lucascourot, @nolimitdev, Michael Grunder)
  </notes>
  <contents>
   <dir name="/">
@@ -53,9 +64,9 @@ This release contains only bugfixes and documentation improvements
    <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
    <file md5sum="095ac7725a312bd42cf6f6b10b1a81d7" name="tests/RedisArrayTest.php" role="test" />
    <file md5sum="c72d383a46d14a5ec9bf2a8f1eafa315" name="tests/RedisClusterTest.php" role="test" />
-   <file md5sum="b2b26ec77eb91dc65ddc0730a44a3229" name="tests/RedisTest.php" role="test" />
+   <file md5sum="0c1dee732f1bc352be9b9f45d01468d3" name="tests/RedisTest.php" role="test" />
    <file md5sum="b30cbbc1bddbae2492f3b29e17fb37b3" name="tests/TestRedis.php" role="test" />
-   <file md5sum="51e946405bb6ac6d90f53a8338fdca2b" name="tests/TestSuite.php" role="test" />
+   <file md5sum="0b82a1b18a892ee095f6ef40b6ce3e83" name="tests/TestSuite.php" role="test" />
    <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
    <file md5sum="41d74e22d416b8f211e9faa54c91f028" name="tests/regenerateSessionId.php" role="test" />
    <file md5sum="ad0055d6a24b8b4d8b02bd95e561ba5e" name="tests/startSession.php" role="test" />
@@ -63,29 +74,29 @@ This release contains only bugfixes and documentation improvements
    <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
    <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
-   <file md5sum="a6d4dea4d0c0e84e0c2aca4656af2634" name="README.markdown" role="doc" />
-   <file md5sum="7bea0f546cc97d2bccc670e3987ae978" name="INSTALL.markdown" role="src" />
+   <file md5sum="be6441d8a52cdf894af44eacc238c483" name="README.markdown" role="doc" />
+   <file md5sum="d268e8910c8d6f485a7b92d3c07e3a94" name="INSTALL.markdown" role="src" />
    <file md5sum="a8b78c443182521eb6f4df5557341eea" name="arrays.markdown" role="doc" />
-   <file md5sum="562be19db83d426f3ee90ee5358a2a6e" name="cluster.markdown" role="doc" />
-   <file md5sum="709be27f8872072a0ce701fba18cdef1" name="cluster_library.c" role="src" />
-   <file md5sum="fe583a2ce4435421e64dfdbc10ba94a1" name="cluster_library.h" role="src" />
-   <file md5sum="3dbfc187e8600d4fe9e3bdb5de98f4c3" name="common.h" role="src" />
+   <file md5sum="c4e50d76936fd9c45046d1767f6a3a13" name="cluster.markdown" role="doc" />
+   <file md5sum="156d346da259dfeeaeb223d50ff3c5bc" name="cluster_library.c" role="src" />
+   <file md5sum="a8d53bbab85d208ecc95f91db6653c59" name="cluster_library.h" role="src" />
+   <file md5sum="21983a721c6c19ef514934030dbcb492" name="common.h" role="src" />
    <file md5sum="53ac448f71e4979c63f044c6ca4a0023" name="config.m4" role="src" />
    <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="1c20922d2f27ae54c0169d955193f028" name="library.c" role="src" />
-   <file md5sum="65498c9051b6239199f22881658588cb" name="library.h" role="src" />
-   <file md5sum="30c6838587b58a7f2ab9450ab262158d" name="php_redis.h" role="src" />
-   <file md5sum="7c4ad7e6f4ab567f8c4a77f96393cade" name="redis.c" role="src" />
-   <file md5sum="a3484855053ee4b6980cb4b5fd2a16e9" name="redis_array.c" role="src" />
+   <file md5sum="43052e010d9da823e0b08c4567f1dc41" name="library.c" role="src" />
+   <file md5sum="552928a98e14fa1daa6569a4e73a0d8d" name="library.h" role="src" />
+   <file md5sum="a2c1cd0b1eabdbf2280e846050116573" name="php_redis.h" role="src" />
+   <file md5sum="0d886a32389c45e6263afca166d6b690" name="redis.c" role="src" />
+   <file md5sum="a92e76ac46bb788aff80be75242882d4" name="redis_array.c" role="src" />
    <file md5sum="1ceadbd903339392bb76a548eb434b22" name="redis_array.h" role="src" />
    <file md5sum="a39abfaac7f7071112e288240c0a788c" name="redis_array_impl.c" role="src" />
    <file md5sum="3dd14a55fa5d17280b4cde7c221a8644" name="redis_array_impl.h" role="src" />
-   <file md5sum="7da95a30306fc0d67a03d2fb4fdff622" name="redis_cluster.c" role="src" />
-   <file md5sum="2c8011eb51e4a07ca29e5993ff86867b" name="redis_cluster.h" role="src" />
-   <file md5sum="0faa90990829c6f85f7a4eae00c9d169" name="redis_commands.c" role="src" />
-   <file md5sum="6ff4a1862d3d871aac36de2e29f1c248" name="redis_commands.h" role="src" />
-   <file md5sum="2d7f340805e205ce6e9833aef1a6c06e" name="redis_session.c" role="src" />
+   <file md5sum="73df0cd321b0e039c4c3784b11136548" name="redis_cluster.c" role="src" />
+   <file md5sum="e27b8cec0bf431e7fb0e431eb9fe141e" name="redis_cluster.h" role="src" />
+   <file md5sum="8123364267c6e51c74a51d9be862bf95" name="redis_commands.c" role="src" />
+   <file md5sum="824aacbe8d50c374a0d6ffcf4b39537c" name="redis_commands.h" role="src" />
+   <file md5sum="07bd1fa774333cb549bbf4275a08804f" name="redis_session.c" role="src" />
    <file md5sum="59f5cd4e85b134d9aa988c2390b56d96" name="redis_session.h" role="src" />
   </dir>
  </contents>
@@ -106,6 +117,38 @@ This release contains only bugfixes and documentation improvements
   <configureoption default="no" name="enable-redis-lzf" prompt="enable lzf compression support?" />
  </extsrcrelease>
  <changelog>
+  <release>
+   <stability>
+    <release>beta</release>
+    <api>beta</api>
+   </stability>
+   <version>
+    <release>4.2.0RC2</release>
+    <api>4.2.0RC2</api>
+   </version>
+   <date>2018-10-26</date>
+   <notes>
+phpredis 4.2.0RC2
+
+The main feature of this release is new Streams API implemented by Michael Grunder.
+
+* Streams API [2c9e0572] (Michael Grunder)
+* Fix incorrect arginfo for `Redis::sRem` and `Redis::multi` [25b043ce] (Pavlo Yatsukhnenko)
+* Update STREAM API to handle STATUS -&gt; BULK reply change [0b97ec37] (Michael Grunder)
+* Treat a -1 response from cluster_check_response as a timeout. [27df9220, 07ef7f4e, d1172426] (Michael Grunder)
+* Use a ZSET insted of SET for EVAL tests [2e412373] (Michael Grunder)
+* Missing space between command and args [0af2a7fe] (@remicollet)
+* Reset the socket after a timeout to make sure no wrong data is received [cd6ebc6d] (@marcdejonge)
+* Modify session testing logic [bfd27471] (Michael Grunder)
+* Allow &apos;-&apos; and &apos;+&apos; arguments and add tests for zLexCount and zRemRangeByLex [d4a08697] (Michael Grunder)
+* Fix printf format warnings [dcde9331] (Pavlo Yatsukhnenko)
+* Session module is required [58bd8cc8] (@remicollet)
+* Set default values for ini entries [e206ce9c] (Pavlo Yatsukhnenko)
+* Display ini entries in output of phpinfo [908ac4b3] (Pavlo Yatsukhnenko)
+* Persistant connections can be closed via close method + change reconnection logic [1d997873] (Pavlo Yatsukhnenko)
+* Documentation improvements (@mg, @elcheco, @lucascourot, @nolimitdev, Michael Grunder)
+   </notes>
+  </release>
   <release>
    <stability>
     <release>stable</release>
