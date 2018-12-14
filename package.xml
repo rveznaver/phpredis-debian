@@ -5,12 +5,6 @@
  <summary>PHP extension for interfacing with Redis</summary>
  <description>This extension provides an API for communicating with Redis servers.</description>
  <lead>
-  <name>Nicolas Favre-Felix</name>
-  <user>nff</user>
-  <email>n.favrefelix@gmail.com</email>
-  <active>yes</active>
- </lead>
- <lead>
   <name>Michael Grunder</name>
   <user>mgrunder</user>
   <email>michael.grunder@gmail.com</email>
@@ -22,28 +16,50 @@
   <email>p.yatsukhnenko@gmail.com</email>
   <active>yes</active>
  </lead>
- <date>2018-10-26</date>
- <time>08:32:32</time>
+ <lead>
+  <name>Nicolas Favre-Felix</name>
+  <user>nff</user>
+  <email>n.favrefelix@gmail.com</email>
+  <active>yes</active>
+ </lead>
+ <date>2018-11-20</date>
+ <time>11:48:23</time>
  <version>
-  <release>4.2.0RC2</release>
-  <api>4.2.0RC2</api>
+  <release>4.2.0</release>
+  <api>4.2.0</api>
  </version>
  <stability>
-  <release>beta</release>
-  <api>beta</api>
+  <release>stable</release>
+  <api>stable</api>
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 4.2.0RC2
+phpredis 4.2.0
 
 The main feature of this release is new Streams API implemented by Michael Grunder.
 
-* Streams API [2c9e0572] (Michael Grunder)
+Note:  There are no changes between 4.2.0RC3 and 4.2.0.
+
+4.2.0RC3:
+
+* Optimize close method [2a1ef961] (fanjiapeng)
+* Prevent potential infinite loop for sessions [4e2de158] (Pavlo Yatsukhnenko)
+* Fix coverty warnings [6f7ddd27] (Pavlo Yatsukhnenko)
+* Fix session memory leaks [071a1d54, 92f14b14] (Pavlo Yatsukhnenko, Michael Grunder)
+* Fix XCLAIM on 32-bit installs [18dc2aac] (Michael Grunder)
+* Build warning fixes [b5093910, 51027044, 8b0f28cd] (Pavlo Yatsukhnenko, Remi Collet, twosee)
+
+4.2.0RC2:
+
 * Fix incorrect arginfo for `Redis::sRem` and `Redis::multi` [25b043ce] (Pavlo Yatsukhnenko)
 * Update STREAM API to handle STATUS -&gt; BULK reply change [0b97ec37] (Michael Grunder)
 * Treat a -1 response from cluster_check_response as a timeout. [27df9220, 07ef7f4e, d1172426] (Michael Grunder)
 * Use a ZSET insted of SET for EVAL tests [2e412373] (Michael Grunder)
 * Missing space between command and args [0af2a7fe] (@remicollet)
+
+4.2.0RC1:
+
+* Streams API [2c9e0572] (Michael Grunder)
 * Reset the socket after a timeout to make sure no wrong data is received [cd6ebc6d] (@marcdejonge)
 * Modify session testing logic [bfd27471] (Michael Grunder)
 * Allow &apos;-&apos; and &apos;+&apos; arguments and add tests for zLexCount and zRemRangeByLex [d4a08697] (Michael Grunder)
@@ -80,23 +96,23 @@ The main feature of this release is new Streams API implemented by Michael Grund
    <file md5sum="c4e50d76936fd9c45046d1767f6a3a13" name="cluster.markdown" role="doc" />
    <file md5sum="156d346da259dfeeaeb223d50ff3c5bc" name="cluster_library.c" role="src" />
    <file md5sum="a8d53bbab85d208ecc95f91db6653c59" name="cluster_library.h" role="src" />
-   <file md5sum="21983a721c6c19ef514934030dbcb492" name="common.h" role="src" />
+   <file md5sum="caea8e94aa9e6555bcd588cbac988b21" name="common.h" role="src" />
    <file md5sum="53ac448f71e4979c63f044c6ca4a0023" name="config.m4" role="src" />
    <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="43052e010d9da823e0b08c4567f1dc41" name="library.c" role="src" />
-   <file md5sum="552928a98e14fa1daa6569a4e73a0d8d" name="library.h" role="src" />
-   <file md5sum="a2c1cd0b1eabdbf2280e846050116573" name="php_redis.h" role="src" />
-   <file md5sum="0d886a32389c45e6263afca166d6b690" name="redis.c" role="src" />
+   <file md5sum="330258c8fd6e97bfd0f9452eda611a75" name="library.c" role="src" />
+   <file md5sum="c9d3ee4a92ca76c2e849dc56e9969632" name="library.h" role="src" />
+   <file md5sum="2b8b3e1da4321a8981b56163b83baca8" name="php_redis.h" role="src" />
+   <file md5sum="129c13c0cda7bd6b7751d81358c3955e" name="redis.c" role="src" />
    <file md5sum="a92e76ac46bb788aff80be75242882d4" name="redis_array.c" role="src" />
    <file md5sum="1ceadbd903339392bb76a548eb434b22" name="redis_array.h" role="src" />
-   <file md5sum="a39abfaac7f7071112e288240c0a788c" name="redis_array_impl.c" role="src" />
+   <file md5sum="98ad0fea6c6326bce2a7822428c358a4" name="redis_array_impl.c" role="src" />
    <file md5sum="3dd14a55fa5d17280b4cde7c221a8644" name="redis_array_impl.h" role="src" />
    <file md5sum="73df0cd321b0e039c4c3784b11136548" name="redis_cluster.c" role="src" />
    <file md5sum="e27b8cec0bf431e7fb0e431eb9fe141e" name="redis_cluster.h" role="src" />
-   <file md5sum="8123364267c6e51c74a51d9be862bf95" name="redis_commands.c" role="src" />
+   <file md5sum="d41b7f256ebaaa4bb4a90195b3ff87f5" name="redis_commands.c" role="src" />
    <file md5sum="824aacbe8d50c374a0d6ffcf4b39537c" name="redis_commands.h" role="src" />
-   <file md5sum="07bd1fa774333cb549bbf4275a08804f" name="redis_session.c" role="src" />
+   <file md5sum="0141710c88e18691a13b8d69c8a6ad94" name="redis_session.c" role="src" />
    <file md5sum="59f5cd4e85b134d9aa988c2390b56d96" name="redis_session.h" role="src" />
   </dir>
  </contents>
@@ -123,21 +139,35 @@ The main feature of this release is new Streams API implemented by Michael Grund
     <api>beta</api>
    </stability>
    <version>
-    <release>4.2.0RC2</release>
-    <api>4.2.0RC2</api>
+    <release>4.2.0RC3</release>
+    <api>4.2.0RC3</api>
    </version>
-   <date>2018-10-26</date>
+   <date>2018-11-08</date>
    <notes>
-phpredis 4.2.0RC2
+phpredis 4.2.0RC3
 
 The main feature of this release is new Streams API implemented by Michael Grunder.
 
-* Streams API [2c9e0572] (Michael Grunder)
+4.2.0RC3:
+
+* Optimize close method [2a1ef961] (fanjiapeng)
+* Prevent potential infinite loop for sessions [4e2de158] (Pavlo Yatsukhnenko)
+* Fix coverty warnings [6f7ddd27] (Pavlo Yatsukhnenko)
+* Fix session memory leaks [071a1d54, 92f14b14] (Pavlo Yatsukhnenko, Michael Grunder)
+* Fix XCLAIM on 32-bit installs [18dc2aac] (Michael Grunder)
+* Build warning fixes [b5093910, 51027044, 8b0f28cd] (Pavlo Yatsukhnenko, Remi Collet, twosee)
+
+4.2.0RC2:
+
 * Fix incorrect arginfo for `Redis::sRem` and `Redis::multi` [25b043ce] (Pavlo Yatsukhnenko)
 * Update STREAM API to handle STATUS -&gt; BULK reply change [0b97ec37] (Michael Grunder)
 * Treat a -1 response from cluster_check_response as a timeout. [27df9220, 07ef7f4e, d1172426] (Michael Grunder)
 * Use a ZSET insted of SET for EVAL tests [2e412373] (Michael Grunder)
 * Missing space between command and args [0af2a7fe] (@remicollet)
+
+4.2.0RC1:
+
+* Streams API [2c9e0572] (Michael Grunder)
 * Reset the socket after a timeout to make sure no wrong data is received [cd6ebc6d] (@marcdejonge)
 * Modify session testing logic [bfd27471] (Michael Grunder)
 * Allow &apos;-&apos; and &apos;+&apos; arguments and add tests for zLexCount and zRemRangeByLex [d4a08697] (Michael Grunder)
@@ -325,10 +355,10 @@ also many bugfixes and minor improvements to the api, listed below:
 
 * Allow mixing MULTI and PIPELINE modes (experimental)!  [5874b0] (Pavlo Yatsukhnenko)
 
-* Added integration for coverty static analysis and fixed several warnings 
+* Added integration for coverty static analysis and fixed several warnings
   [faac8b0, eff7398, 4766c25, 0438ab4, 1e0b065, 733732a, 26eeda5, 735025, 42f1c9, af71d4] (Pavlo Yatsukhnenko)
-* Added arginfo inrospection structures [81a0303, d5609fc, e5660be, 3c60e1f, 50dcb15, 6c2c6fa, 
-  212e323, e23be2c, 682593d, f8de702, 4ef3acd, f116be9, 5c111dd, 9caa029, 0d69650, 6859828, 024e593, 
+* Added arginfo inrospection structures [81a0303, d5609fc, e5660be, 3c60e1f, 50dcb15, 6c2c6fa,
+  212e323, e23be2c, 682593d, f8de702, 4ef3acd, f116be9, 5c111dd, 9caa029, 0d69650, 6859828, 024e593,
   3643ab6, f576fab, 122d41f, a09d0e6] (Tyson Andre, Pavlo Yatsukhnenko)
 * Fixed link to redis cluster documentation [3b0b06] (Pavlo Yatsukhnenko)
 * Remove unused PHP_RINIT and PHP_RSHUTDOWN functions [c760bf] (Pavlo Yatsukhnenko)

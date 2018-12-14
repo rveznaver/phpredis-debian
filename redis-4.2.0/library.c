@@ -699,6 +699,15 @@ int redis_cmd_append_sstr_long(smart_string *str, long append) {
 }
 
 /*
+ * Append a 64-bit integer to our command
+ */
+int redis_cmd_append_sstr_i64(smart_string *str, int64_t append) {
+    char nbuf[64];
+    int len = snprintf(nbuf, sizeof(nbuf), "%lld", append);
+    return redis_cmd_append_sstr(str, nbuf, len);
+}
+
+/*
  * Append a double to a smart string command
  */
 int
@@ -1080,11 +1089,8 @@ PHP_REDIS_API void redis_long_response(INTERNAL_FUNCTION_PARAMETERS,
     }
 
     if(response[0] == ':') {
-#ifdef PHP_WIN32
-        __int64 ret = _atoi64(response + 1);
-#else
-        long long ret = atoll(response + 1);
-#endif
+        int64_t ret = phpredis_atoi64(response + 1);
+
         if (IS_ATOMIC(redis_sock)) {
             if(ret > LONG_MAX) { /* overflow */
                 RETVAL_STRINGL(response + 1, response_len - 1);
@@ -1406,7 +1412,7 @@ PHP_REDIS_API int
 redis_read_xclaim_response(RedisSock *redis_sock, int count, zval *rv TSRMLS_DC) {
     zval zv, *z_msg = &zv;
     REDIS_REPLY_TYPE type;
-    char *id;
+    char *id = NULL;
     int i, fields, idlen;
     long li;
 
@@ -2113,10 +2119,13 @@ PHP_REDIS_API void redis_free_socket(RedisSock *redis_sock)
 PHP_REDIS_API int
 redis_pack(RedisSock *redis_sock, zval *z, char **val, strlen_t *val_len TSRMLS_DC)
 {
-    char *buf, *data;
+    char *buf;
     int valfree;
     strlen_t len;
+#ifdef HAVE_REDIS_LZF
+    char *data;
     uint32_t res;
+#endif
 
     valfree = redis_serialize(redis_sock, z, &buf, &len TSRMLS_CC);
     switch (redis_sock->compression) {
@@ -2142,9 +2151,11 @@ redis_pack(RedisSock *redis_sock, zval *z, char **val, strlen_t *val_len TSRMLS_
 PHP_REDIS_API int
 redis_unpack(RedisSock *redis_sock, const char *val, int val_len, zval *z_ret TSRMLS_DC)
 {
+#ifdef HAVE_REDIS_LZF
     char *data;
     int i;
     uint32_t res;
+#endif
 
     switch (redis_sock->compression) {
         case REDIS_COMPRESSION_LZF:
@@ -2471,9 +2482,8 @@ redis_read_multibulk_recursive(RedisSock *redis_sock, int elements, int status_s
                                  TSRMLS_CC) < 0)
         {
             zend_throw_exception_ex(redis_exception_ce, 0 TSRMLS_CC,
-                "protocol error, couldn't parse MULTI-BULK response\n",
-                reply_type);
-            return -1;
+                "protocol error, couldn't parse MULTI-BULK response\n");
+            return FAILURE;
         }
 
         // Switch on our reply-type byte
