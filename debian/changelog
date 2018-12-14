@@ -1,3 +1,9 @@
+php-redis (4.2.0-1) unstable; urgency=medium
+
+  * New upstream version 4.2.0
+
+ -- Ondřej Surý <ondrej@debian.org>  Fri, 14 Dec 2018 08:24:32 +0000
+
 php-redis (4.2.0~rc2-1) unstable; urgency=medium
 
   * New upstream version 4.2.0~rc2
