@@ -16,6 +16,7 @@ Homepage: https://pecl.php.net/package/redis
 
 Package: php-redis
 Architecture: any
+Pre-Depends: php-common (>= 2:69~)
 Depends: php-igbinary,
          ${misc:Depends},
          ${php:Depends},
