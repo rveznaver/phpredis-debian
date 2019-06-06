@@ -20,13 +20,13 @@
   <name>Nicolas Favre-Felix</name>
   <user>nff</user>
   <email>n.favrefelix@gmail.com</email>
-  <active>yes</active>
+  <active>no</active>
  </lead>
- <date>2018-11-20</date>
- <time>11:48:23</time>
+ <date>2019-03-13</date>
+ <time>19:59:30</time>
  <version>
-  <release>4.2.0</release>
-  <api>4.2.0</api>
+  <release>4.3.0</release>
+  <api>4.3.0</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,41 +34,34 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 4.2.0
+phpredis 4.3.0
 
-The main feature of this release is new Streams API implemented by Michael Grunder.
+This is probably the latest release with PHP 5 suport!!!
 
-Note:  There are no changes between 4.2.0RC3 and 4.2.0.
-
-4.2.0RC3:
-
-* Optimize close method [2a1ef961] (fanjiapeng)
-* Prevent potential infinite loop for sessions [4e2de158] (Pavlo Yatsukhnenko)
-* Fix coverty warnings [6f7ddd27] (Pavlo Yatsukhnenko)
-* Fix session memory leaks [071a1d54, 92f14b14] (Pavlo Yatsukhnenko, Michael Grunder)
-* Fix XCLAIM on 32-bit installs [18dc2aac] (Michael Grunder)
-* Build warning fixes [b5093910, 51027044, 8b0f28cd] (Pavlo Yatsukhnenko, Remi Collet, twosee)
-
-4.2.0RC2:
-
-* Fix incorrect arginfo for `Redis::sRem` and `Redis::multi` [25b043ce] (Pavlo Yatsukhnenko)
-* Update STREAM API to handle STATUS -&gt; BULK reply change [0b97ec37] (Michael Grunder)
-* Treat a -1 response from cluster_check_response as a timeout. [27df9220, 07ef7f4e, d1172426] (Michael Grunder)
-* Use a ZSET insted of SET for EVAL tests [2e412373] (Michael Grunder)
-* Missing space between command and args [0af2a7fe] (@remicollet)
-
-4.2.0RC1:
-
-* Streams API [2c9e0572] (Michael Grunder)
-* Reset the socket after a timeout to make sure no wrong data is received [cd6ebc6d] (@marcdejonge)
-* Modify session testing logic [bfd27471] (Michael Grunder)
-* Allow &apos;-&apos; and &apos;+&apos; arguments and add tests for zLexCount and zRemRangeByLex [d4a08697] (Michael Grunder)
-* Fix printf format warnings [dcde9331] (Pavlo Yatsukhnenko)
-* Session module is required [58bd8cc8] (@remicollet)
-* Set default values for ini entries [e206ce9c] (Pavlo Yatsukhnenko)
-* Display ini entries in output of phpinfo [908ac4b3] (Pavlo Yatsukhnenko)
-* Persistant connections can be closed via close method + change reconnection logic [1d997873] (Pavlo Yatsukhnenko)
-* Documentation improvements (@mg, @elcheco, @lucascourot, @nolimitdev, Michael Grunder)
+* Proper persistent connections pooling implementation [a3703820, c76e00fb, 0433dc03, c75b3b93] (Pavlo Yatsukhnenko)
+* RedisArray auth [b5549cff, 339cfa2b, 6b411aa8] (Pavlo Yatsukhnenko)
+* Use zend_string for storing key hashing algorithm [8cd165df, 64e6a57f] (Pavlo Yatsukhnenko)
+* Add ZPOPMAX and ZPOPMIN support [46f03561, f89e941a, 2ec7d91a] (@mbezhanov, Michael Grunder)
+* Implement GEORADIUS_RO and GEORADIUSBYMEMBER_RO [22d81a94] (Michael Grunder)
+* Add callback parameter to subscribe/psubscribe arginfo [0653ff31] (Pavlo Yatsukhnenko)
+* Don&apos;t check the number affected keys in PS_UPDATE_TIMESTAMP_FUNC [b00060ce] (Pavlo Yatsukhnenko)
+* Xgroup updates [15995c06] (Michael Grunder)
+* RedisCluster auth [c5994f2a] (Pavlo Yatsukhnenko)
+* Cancel pipeline mode without executing commands [789256d7] (Pavlo Yatsukhnenko)
+* Use zend_string for pipeline_cmd [e98f5116] (Pavlo Yatsukhnenko)
+* Different key hashing algorithms from hash extension [850027ff] (Pavlo Yatsukhnenko)
+* Breaking the lock acquire loop in case of network problems [61889cd7] (@SkydiveMarius)
+* Implement consistent hashing algorithm for RedisArray [bb32e6f3, 71922bf1] (Pavlo Yatsukhnenko)
+* Use zend_string for storing RedisArray hosts [602740d3, 3e7e1c83] (Pavlo Yatsukhnenko)
+* Update lzf_compress to be compatible with PECL lzf extension [b27fd430] (@jrchamp)
+* Fix RedisCluster keys memory leak [3b56b7db] (Michael Grunder)
+* Directly use return_value in RedisCluster::keys method [ad10a49e] (Pavlo Yatsukhnenko)
+* Fix segfault in Redis Cluster with inconsistent configuration [72749916, 6e455e2e] (Pavlo Yatsukhnenko)
+* Masters info leakfix [91bd7426] (Michael Grunder)
+* Refactor redis_sock_read_bulk_reply [bc4dbc4b] (Pavlo Yatsukhnenko)
+* Remove unused parameter lazy_connect from redis_sock_create [c0793e8b] (Pavlo Yatsukhnenko)
+* Remove useless ZEND_ACC_[C|D]TOR. [bc9b5597] (@twosee)
+* Documentation improvements (@fanjiapeng, @alexander-schranz, @hmc, Pavlo Yatsukhnenko, Michael Grunder)
  </notes>
  <contents>
   <dir name="/">
@@ -79,8 +72,8 @@ Note:  There are no changes between 4.2.0RC3 and 4.2.0.
    <file md5sum="f56a91842e1a56820efe3f35fcfa486e" name="liblzf/lzf_c.c" role="src" />
    <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
    <file md5sum="095ac7725a312bd42cf6f6b10b1a81d7" name="tests/RedisArrayTest.php" role="test" />
-   <file md5sum="c72d383a46d14a5ec9bf2a8f1eafa315" name="tests/RedisClusterTest.php" role="test" />
-   <file md5sum="0c1dee732f1bc352be9b9f45d01468d3" name="tests/RedisTest.php" role="test" />
+   <file md5sum="66b0e9e328d1018fe6d9cf912f7da08d" name="tests/RedisClusterTest.php" role="test" />
+   <file md5sum="8171259a95e3b7f6ce0bfbbb6a078bf0" name="tests/RedisTest.php" role="test" />
    <file md5sum="b30cbbc1bddbae2492f3b29e17fb37b3" name="tests/TestRedis.php" role="test" />
    <file md5sum="0b82a1b18a892ee095f6ef40b6ce3e83" name="tests/TestSuite.php" role="test" />
    <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
@@ -90,29 +83,29 @@ Note:  There are no changes between 4.2.0RC3 and 4.2.0.
    <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
    <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
-   <file md5sum="be6441d8a52cdf894af44eacc238c483" name="README.markdown" role="doc" />
-   <file md5sum="d268e8910c8d6f485a7b92d3c07e3a94" name="INSTALL.markdown" role="src" />
-   <file md5sum="a8b78c443182521eb6f4df5557341eea" name="arrays.markdown" role="doc" />
-   <file md5sum="c4e50d76936fd9c45046d1767f6a3a13" name="cluster.markdown" role="doc" />
-   <file md5sum="156d346da259dfeeaeb223d50ff3c5bc" name="cluster_library.c" role="src" />
-   <file md5sum="a8d53bbab85d208ecc95f91db6653c59" name="cluster_library.h" role="src" />
-   <file md5sum="caea8e94aa9e6555bcd588cbac988b21" name="common.h" role="src" />
+   <file md5sum="4a8d5039a2fa62f27807ec467b3aa2fc" name="README.markdown" role="doc" />
+   <file md5sum="ff7a34e894b752642adc063736d422df" name="INSTALL.markdown" role="src" />
+   <file md5sum="0c9baef80f56a5fb42fa80938785b50f" name="arrays.markdown" role="doc" />
+   <file md5sum="1278464858d10bc9b8a5aa49c70ceeeb" name="cluster.markdown" role="doc" />
+   <file md5sum="b4bf76a1cb224ff550b468d9f2133864" name="cluster_library.c" role="src" />
+   <file md5sum="25aa91b3a357630bffeec38b09bd9b2c" name="cluster_library.h" role="src" />
+   <file md5sum="fcc32f1b74d8f612e3ccc90e25f3881e" name="common.h" role="src" />
    <file md5sum="53ac448f71e4979c63f044c6ca4a0023" name="config.m4" role="src" />
    <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="330258c8fd6e97bfd0f9452eda611a75" name="library.c" role="src" />
-   <file md5sum="c9d3ee4a92ca76c2e849dc56e9969632" name="library.h" role="src" />
-   <file md5sum="2b8b3e1da4321a8981b56163b83baca8" name="php_redis.h" role="src" />
-   <file md5sum="129c13c0cda7bd6b7751d81358c3955e" name="redis.c" role="src" />
-   <file md5sum="a92e76ac46bb788aff80be75242882d4" name="redis_array.c" role="src" />
-   <file md5sum="1ceadbd903339392bb76a548eb434b22" name="redis_array.h" role="src" />
-   <file md5sum="98ad0fea6c6326bce2a7822428c358a4" name="redis_array_impl.c" role="src" />
-   <file md5sum="3dd14a55fa5d17280b4cde7c221a8644" name="redis_array_impl.h" role="src" />
-   <file md5sum="73df0cd321b0e039c4c3784b11136548" name="redis_cluster.c" role="src" />
-   <file md5sum="e27b8cec0bf431e7fb0e431eb9fe141e" name="redis_cluster.h" role="src" />
-   <file md5sum="d41b7f256ebaaa4bb4a90195b3ff87f5" name="redis_commands.c" role="src" />
-   <file md5sum="824aacbe8d50c374a0d6ffcf4b39537c" name="redis_commands.h" role="src" />
-   <file md5sum="0141710c88e18691a13b8d69c8a6ad94" name="redis_session.c" role="src" />
+   <file md5sum="3b6e85ed146a57d00ddcabb54ce1fac5" name="library.c" role="src" />
+   <file md5sum="b1820df6504a6760e4259d1405cf274b" name="library.h" role="src" />
+   <file md5sum="7ee2652dce0977400d1e872dab871148" name="php_redis.h" role="src" />
+   <file md5sum="2e3499dab53942596d0fb9bac3be101f" name="redis.c" role="src" />
+   <file md5sum="98d3acab446e22bf03e9be7046275266" name="redis_array.c" role="src" />
+   <file md5sum="d14567b318b89ef82884bb4ba850829d" name="redis_array.h" role="src" />
+   <file md5sum="b9ca48086ac0ea3c3f329b0302c1780d" name="redis_array_impl.c" role="src" />
+   <file md5sum="2aaefb8fa8fc4a4a9d750251d717be6b" name="redis_array_impl.h" role="src" />
+   <file md5sum="3910e613f7a8a1f9d8602515a55e2e08" name="redis_cluster.c" role="src" />
+   <file md5sum="3c32cbfca1c95321bc9bf0c02f4d3417" name="redis_cluster.h" role="src" />
+   <file md5sum="b9e2da593156b0385c550442a64fcf92" name="redis_commands.c" role="src" />
+   <file md5sum="761510c65ed8ff5d5d293a023757c9e2" name="redis_commands.h" role="src" />
+   <file md5sum="6202aaad9c37cad0303f676f9e608cca" name="redis_session.c" role="src" />
    <file md5sum="59f5cd4e85b134d9aa988c2390b56d96" name="redis_session.h" role="src" />
   </dir>
  </contents>
@@ -133,6 +126,47 @@ Note:  There are no changes between 4.2.0RC3 and 4.2.0.
   <configureoption default="no" name="enable-redis-lzf" prompt="enable lzf compression support?" />
  </extsrcrelease>
  <changelog>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>4.3.0</release>
+    <api>4.3.0</api>
+   </version>
+   <date>2019-03-13</date>
+   <notes>
+phpredis 4.3.0
+
+This is probably the latest release with PHP 5 suport!!!
+
+* Proper persistent connections pooling implementation [a3703820, c76e00fb, 0433dc03, c75b3b93] (Pavlo Yatsukhnenko)
+* RedisArray auth [b5549cff, 339cfa2b, 6b411aa8] (Pavlo Yatsukhnenko)
+* Use zend_string for storing key hashing algorithm [8cd165df, 64e6a57f] (Pavlo Yatsukhnenko)
+* Add ZPOPMAX and ZPOPMIN support [46f03561, f89e941a, 2ec7d91a] (@mbezhanov, Michael Grunder)
+* Implement GEORADIUS_RO and GEORADIUSBYMEMBER_RO [22d81a94] (Michael Grunder)
+* Add callback parameter to subscribe/psubscribe arginfo [0653ff31] (Pavlo Yatsukhnenko)
+* Don&apos;t check the number affected keys in PS_UPDATE_TIMESTAMP_FUNC [b00060ce] (Pavlo Yatsukhnenko)
+* Xgroup updates [15995c06] (Michael Grunder)
+* RedisCluster auth [c5994f2a] (Pavlo Yatsukhnenko)
+* Cancel pipeline mode without executing commands [789256d7] (Pavlo Yatsukhnenko)
+* Use zend_string for pipeline_cmd [e98f5116] (Pavlo Yatsukhnenko)
+* Different key hashing algorithms from hash extension [850027ff] (Pavlo Yatsukhnenko)
+* Breaking the lock acquire loop in case of network problems [61889cd7] (@SkydiveMarius)
+* Implement consistent hashing algorithm for RedisArray [bb32e6f3, 71922bf1] (Pavlo Yatsukhnenko)
+* Use zend_string for storing RedisArray hosts [602740d3, 3e7e1c83] (Pavlo Yatsukhnenko)
+* Update lzf_compress to be compatible with PECL lzf extension [b27fd430] (@jrchamp)
+* Fix RedisCluster keys memory leak [3b56b7db] (Michael Grunder)
+* Directly use return_value in RedisCluster::keys method [ad10a49e] (Pavlo Yatsukhnenko)
+* Fix segfault in Redis Cluster with inconsistent configuration [72749916, 6e455e2e] (Pavlo Yatsukhnenko)
+* Masters info leakfix [91bd7426] (Michael Grunder)
+* Refactor redis_sock_read_bulk_reply [bc4dbc4b] (Pavlo Yatsukhnenko)
+* Remove unused parameter lazy_connect from redis_sock_create [c0793e8b] (Pavlo Yatsukhnenko)
+* Remove useless ZEND_ACC_[C|D]TOR. [bc9b5597] (@twosee)
+* Documentation improvements (@fanjiapeng, @alexander-schranz, @hmc, Pavlo Yatsukhnenko, Michael Grunder)
+   </notes>
+  </release>
   <release>
    <stability>
     <release>beta</release>
