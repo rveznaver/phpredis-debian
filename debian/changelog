@@ -1,3 +1,9 @@
+php-redis (5.0.2+4.3.0-1) unstable; urgency=medium
+
+  * New upstream version 5.0.2+4.3.0
+
+ -- Ondřej Surý <ondrej@sury.org>  Thu, 08 Aug 2019 08:57:24 +0200
+
 php-redis (4.3.0-1) unstable; urgency=medium
 
   * Add Pre-Depends on php-common >= 0.69~
