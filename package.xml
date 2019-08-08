@@ -22,11 +22,11 @@
   <email>n.favrefelix@gmail.com</email>
   <active>no</active>
  </lead>
- <date>2019-03-13</date>
- <time>19:59:30</time>
+ <date>2019-07-29</date>
+ <time>15:14:38</time>
  <version>
-  <release>4.3.0</release>
-  <api>4.3.0</api>
+  <release>5.0.2</release>
+  <api>5.0.0</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,6 +34,175 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
+This release contains bugfixes and changes that necessary for PHP-7.4 compatibility
+
+* Cleanup TSRMLS_* usage [94380227] (Remi Collet)
+* Replace ulong with zend_ulong [b4eb158a] (Remi Collet)
+* Replace uint with uint32_t [d6fc5c73] (Remi Collet)
+* Fix regression for conntecting to ports &gt; 32767 [1f41da64] (Owen Smith)
+* RedisCluster segfaults after second connection with cache_slots enabled [f52cd237, cb5d6b94] (Pavlo Yatsukhnenko, Michael Grunder)
+* Documentation improvements (Michael Grunder)
+ </notes>
+ <contents>
+  <dir name="/">
+   <file md5sum="7d8cd4a383dc44cb3899ded5ce12f869" name="liblzf/LICENSE" role="doc" />
+   <file md5sum="551f9008e79f35cad9c5cd0354e53da1" name="liblzf/README" role="doc" />
+   <file md5sum="68942338136ce96eed98e2512cb8a36e" name="liblzf/lzf.h" role="src" />
+   <file md5sum="91a34efea468bc5c6796275f30b12c4b" name="liblzf/lzfP.h" role="src" />
+   <file md5sum="f56a91842e1a56820efe3f35fcfa486e" name="liblzf/lzf_c.c" role="src" />
+   <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
+   <file md5sum="8e771b384ae49bdd930083e563cbec41" name="tests/RedisArrayTest.php" role="test" />
+   <file md5sum="890697c0e1bef676e4b9084ae96b1042" name="tests/RedisClusterTest.php" role="test" />
+   <file md5sum="23736805ac3a167532b001f351067eeb" name="tests/RedisTest.php" role="test" />
+   <file md5sum="dafb563171292547923bd338e19c873a" name="tests/TestRedis.php" role="test" />
+   <file md5sum="cdf9ad8d2208149c92f98dd891a328d2" name="tests/TestSuite.php" role="test" />
+   <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
+   <file md5sum="41d74e22d416b8f211e9faa54c91f028" name="tests/regenerateSessionId.php" role="test" />
+   <file md5sum="ad0055d6a24b8b4d8b02bd95e561ba5e" name="tests/startSession.php" role="test" />
+   <file md5sum="91a9744e1472465cda5133f1bd4bf2eb" name="tests/make-cluster.sh" role="test" />
+   <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
+   <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
+   <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
+   <file md5sum="b2ea4496331042a8b44c0cd6566d635d" name="README.markdown" role="doc" />
+   <file md5sum="aa8b91363ab3892b1f2f7fa1cd62c65a" name="INSTALL.markdown" role="src" />
+   <file md5sum="0c9baef80f56a5fb42fa80938785b50f" name="arrays.markdown" role="doc" />
+   <file md5sum="64f55e1ecfdfa1f27b6e886db981d5d5" name="cluster.markdown" role="doc" />
+   <file md5sum="25dc0d9a5586947dbe5e07182dcb67e8" name="cluster_library.c" role="src" />
+   <file md5sum="c12accaf95249a2b054689793359b51d" name="cluster_library.h" role="src" />
+   <file md5sum="9725a5e4a69f8866ee15f82ad3277b20" name="common.h" role="src" />
+   <file md5sum="f449c624e6dc55871fc5300c1a93cd8f" name="config.m4" role="src" />
+   <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
+   <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
+   <file md5sum="7e654f56293b6ad9f80155eac23cd55b" name="library.c" role="src" />
+   <file md5sum="e03cde25d52490842308ba8f78188635" name="library.h" role="src" />
+   <file md5sum="148e5105bcb8bfe3d45a39cc0046681d" name="php_redis.h" role="src" />
+   <file md5sum="cb2141d6d77c49ef047d2f8b9989f652" name="redis.c" role="src" />
+   <file md5sum="c40f11b7ae87e0bcd73ce389c2ded060" name="redis_array.c" role="src" />
+   <file md5sum="547fac3524fee8d876e9fdd51b14dad4" name="redis_array.h" role="src" />
+   <file md5sum="568bb1a3bdaad88e0c4e153d4cf84799" name="redis_array_impl.c" role="src" />
+   <file md5sum="74349e579e731545cf533b1105e625aa" name="redis_array_impl.h" role="src" />
+   <file md5sum="59ef5d86ddab1edd1abdabb9d6c779f0" name="redis_cluster.c" role="src" />
+   <file md5sum="2abe4720e6839b331df8bc001a30eed6" name="redis_cluster.h" role="src" />
+   <file md5sum="63cb0eaaad2ea263226be76817bdfc2c" name="redis_commands.c" role="src" />
+   <file md5sum="5b370ee57572fec99016b4422ee32713" name="redis_commands.h" role="src" />
+   <file md5sum="edc011937a8836b2d4efed62073fafe9" name="redis_session.c" role="src" />
+   <file md5sum="460f37ce69ec58a24537ac1e914f85e2" name="redis_session.h" role="src" />
+  </dir>
+ </contents>
+ <dependencies>
+  <required>
+   <php>
+    <min>7.0.0</min>
+    <max>7.9.99</max>
+   </php>
+   <pearinstaller>
+    <min>1.4.0b1</min>
+   </pearinstaller>
+  </required>
+ </dependencies>
+ <providesextension>redis</providesextension>
+ <extsrcrelease>
+  <configureoption default="no" name="enable-redis-igbinary" prompt="enable igbinary serializer support?" />
+  <configureoption default="no" name="enable-redis-lzf" prompt="enable lzf compression support?" />
+ </extsrcrelease>
+ <changelog>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>5.0.2</release>
+    <api>5.0.0</api>
+   </version>
+   <date>2019-07-29</date>
+   <notes>
+This release contains bugfixes and changes that necessary for PHP-7.4 compatibility
+
+* Cleanup TSRMLS_* usage [94380227] (Remi Collet)
+* Replace ulong with zend_ulong [b4eb158a] (Remi Collet)
+* Replace uint with uint32_t [d6fc5c73] (Remi Collet)
+* Fix regression for conntecting to ports &gt; 32767 [1f41da64] (Owen Smith)
+* RedisCluster segfaults after second connection with cache_slots enabled [f52cd237, cb5d6b94] (Pavlo Yatsukhnenko, Michael Grunder)
+* Documentation improvements (Michael Grunder)
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>5.0.1</release>
+    <api>5.0.0</api>
+   </version>
+   <date>2019-07-12</date>
+   <notes>
+This release contains only bugfix for one critical issue
+
+* RedisCluster segfaults after second connection with cache_slots enabled [327cf0bd] (Pavlo Yatsukhnenko)
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>5.0.0</release>
+    <api>5.0.0</api>
+   </version>
+   <date>2019-07-02</date>
+   <notes>
+This release contains important improvements and breaking changes.
+The most interesting are: drop PHP5 support, RedisCluster slots caching,
+JSON and msgpack serializers, soft deprecation of non-Redis commands.
+
+phpredis 5.0.0
+
+* Remove HAVE_SPL [55c5586c] (@petk)
+* Update Fedora installation instructions [90aa067c] (@remicollet)
+
+phpredis 5.0.0RC2
+
+* Allow compilation without JSON serialization enabled and fixes for deprecated
+  helper methods.  [235a27] (Pavlo Yatsukhnenko)
+* Fix php msgpack &gt;= 2.0.3 version requirement. [6973478..a537df8] (Michael Grunder)
+
+phpredis 5.0.0RC1
+
+* Enable connection pooling by default [8206b147] (Pavlo Yatsukhnenko)
+* Soft deprecate methods that aren&apos;t actually Redis commands [a81b4f2d, 95c8aab9] (Pavlo Yatsukhnenko, Michael Grunder)
+* Enable pooling for cluster slave nodes [17600dd1] (Michael Grunder)
+* xInfo response format [4852a510, ac9dca0a] (Pavlo Yatsukhnenko)
+* Make the XREADGROUP optional COUNT and BLOCK arguments nullable [0c17bd27] (Michael Grunder)
+* Allow PING to take an optional argument [6e494170] (Michael Grunder)
+* Allow ZRANGE to be called either with `true` or `[&apos;withscores&apos; =&gt; true]` [19f3efcf] (Michael Grunder)
+* Allow to specify server address as schema://host [418428fa] (Pavlo Yatsukhnenko)
+* Allow persistent_id to be passed as NULL with strict_types enabled [60223762] (Michael Grunder)
+* Add server address to exception message [e8fb49be, 34d6403d] (Pavlo Yatsukhnenko)
+* Adds OPT_REPLY_LITERAL for rawCommand and EVAL [5cb30fb2] (Michael Grunder)
+* JSON serializer [98bd2886, 96c57139] (Pavlo Yatsukhnenko, Michael Grunder)
+* Add support for STREAM to the type command [d7450b2f, 068ce978, 8a45d18c] (Michael Grunder, Pavlo Yatsukhnenko)
+* Fix TypeError when using built-in constants in `setOption` [4c7643ee] (@JoyceBabu)
+* Handle references in MGET [60d8b679] (Michael Grunder)
+* msgpack serializer [d5b8f833, 545250f3, 52bae8ab] (@bgort, Pavlo Yatsukhnenko, Michael Grunder)
+* Add RedisCluster slots caching [9f0d7bc0, ea081e05] (Michael Grunder)
+* Drop PHP5 support [f9928642, 46a50c12, 4601887d, 6ebb36ce, fdbe9d29] (Michael Grunder)
+* Documentation improvements (@alexander-schranz, @cookieguru, Pavlo Yatsukhnenko, Michael Grunder)
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>4.3.0</release>
+    <api>4.3.0</api>
+   </version>
+   <date>2019-03-13</date>
+   <notes>
 phpredis 4.3.0
 
 This is probably the latest release with PHP 5 suport!!!
@@ -62,70 +231,8 @@ This is probably the latest release with PHP 5 suport!!!
 * Remove unused parameter lazy_connect from redis_sock_create [c0793e8b] (Pavlo Yatsukhnenko)
 * Remove useless ZEND_ACC_[C|D]TOR. [bc9b5597] (@twosee)
 * Documentation improvements (@fanjiapeng, @alexander-schranz, @hmc, Pavlo Yatsukhnenko, Michael Grunder)
- </notes>
- <contents>
-  <dir name="/">
-   <file md5sum="7d8cd4a383dc44cb3899ded5ce12f869" name="liblzf/LICENSE" role="doc" />
-   <file md5sum="551f9008e79f35cad9c5cd0354e53da1" name="liblzf/README" role="doc" />
-   <file md5sum="68942338136ce96eed98e2512cb8a36e" name="liblzf/lzf.h" role="src" />
-   <file md5sum="91a34efea468bc5c6796275f30b12c4b" name="liblzf/lzfP.h" role="src" />
-   <file md5sum="f56a91842e1a56820efe3f35fcfa486e" name="liblzf/lzf_c.c" role="src" />
-   <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
-   <file md5sum="095ac7725a312bd42cf6f6b10b1a81d7" name="tests/RedisArrayTest.php" role="test" />
-   <file md5sum="66b0e9e328d1018fe6d9cf912f7da08d" name="tests/RedisClusterTest.php" role="test" />
-   <file md5sum="8171259a95e3b7f6ce0bfbbb6a078bf0" name="tests/RedisTest.php" role="test" />
-   <file md5sum="b30cbbc1bddbae2492f3b29e17fb37b3" name="tests/TestRedis.php" role="test" />
-   <file md5sum="0b82a1b18a892ee095f6ef40b6ce3e83" name="tests/TestSuite.php" role="test" />
-   <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
-   <file md5sum="41d74e22d416b8f211e9faa54c91f028" name="tests/regenerateSessionId.php" role="test" />
-   <file md5sum="ad0055d6a24b8b4d8b02bd95e561ba5e" name="tests/startSession.php" role="test" />
-   <file md5sum="91a9744e1472465cda5133f1bd4bf2eb" name="tests/make-cluster.sh" role="test" />
-   <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
-   <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
-   <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
-   <file md5sum="4a8d5039a2fa62f27807ec467b3aa2fc" name="README.markdown" role="doc" />
-   <file md5sum="ff7a34e894b752642adc063736d422df" name="INSTALL.markdown" role="src" />
-   <file md5sum="0c9baef80f56a5fb42fa80938785b50f" name="arrays.markdown" role="doc" />
-   <file md5sum="1278464858d10bc9b8a5aa49c70ceeeb" name="cluster.markdown" role="doc" />
-   <file md5sum="b4bf76a1cb224ff550b468d9f2133864" name="cluster_library.c" role="src" />
-   <file md5sum="25aa91b3a357630bffeec38b09bd9b2c" name="cluster_library.h" role="src" />
-   <file md5sum="fcc32f1b74d8f612e3ccc90e25f3881e" name="common.h" role="src" />
-   <file md5sum="53ac448f71e4979c63f044c6ca4a0023" name="config.m4" role="src" />
-   <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
-   <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="3b6e85ed146a57d00ddcabb54ce1fac5" name="library.c" role="src" />
-   <file md5sum="b1820df6504a6760e4259d1405cf274b" name="library.h" role="src" />
-   <file md5sum="7ee2652dce0977400d1e872dab871148" name="php_redis.h" role="src" />
-   <file md5sum="2e3499dab53942596d0fb9bac3be101f" name="redis.c" role="src" />
-   <file md5sum="98d3acab446e22bf03e9be7046275266" name="redis_array.c" role="src" />
-   <file md5sum="d14567b318b89ef82884bb4ba850829d" name="redis_array.h" role="src" />
-   <file md5sum="b9ca48086ac0ea3c3f329b0302c1780d" name="redis_array_impl.c" role="src" />
-   <file md5sum="2aaefb8fa8fc4a4a9d750251d717be6b" name="redis_array_impl.h" role="src" />
-   <file md5sum="3910e613f7a8a1f9d8602515a55e2e08" name="redis_cluster.c" role="src" />
-   <file md5sum="3c32cbfca1c95321bc9bf0c02f4d3417" name="redis_cluster.h" role="src" />
-   <file md5sum="b9e2da593156b0385c550442a64fcf92" name="redis_commands.c" role="src" />
-   <file md5sum="761510c65ed8ff5d5d293a023757c9e2" name="redis_commands.h" role="src" />
-   <file md5sum="6202aaad9c37cad0303f676f9e608cca" name="redis_session.c" role="src" />
-   <file md5sum="59f5cd4e85b134d9aa988c2390b56d96" name="redis_session.h" role="src" />
-  </dir>
- </contents>
- <dependencies>
-  <required>
-   <php>
-    <min>5.3.0</min>
-    <max>7.9.99</max>
-   </php>
-   <pearinstaller>
-    <min>1.4.0b1</min>
-   </pearinstaller>
-  </required>
- </dependencies>
- <providesextension>redis</providesextension>
- <extsrcrelease>
-  <configureoption default="no" name="enable-redis-igbinary" prompt="enable igbinary serializer support?" />
-  <configureoption default="no" name="enable-redis-lzf" prompt="enable lzf compression support?" />
- </extsrcrelease>
- <changelog>
+   </notes>
+  </release>
   <release>
    <stability>
     <release>stable</release>
