@@ -1,3 +1,9 @@
+php-redis (5.0.2+4.3.0-2) unstable; urgency=medium
+
+  * Add upstream patch to fix ->keys('*') segmentation fault [GH #1217]
+
+ -- Ondřej Surý <ondrej@sury.org>  Fri, 09 Aug 2019 15:01:58 +0200
+
 php-redis (5.0.2+4.3.0-1) unstable; urgency=medium
 
   * New upstream version 5.0.2+4.3.0
