@@ -22,11 +22,11 @@
   <email>n.favrefelix@gmail.com</email>
   <active>no</active>
  </lead>
- <date>2019-07-29</date>
- <time>15:14:38</time>
+ <date>2019-11-11</date>
+ <time>07:36:41</time>
  <version>
-  <release>5.0.2</release>
-  <api>5.0.0</api>
+  <release>5.1.1</release>
+  <api>5.1.0</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,14 +34,12 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-This release contains bugfixes and changes that necessary for PHP-7.4 compatibility
+phpredis 5.1.1
 
-* Cleanup TSRMLS_* usage [94380227] (Remi Collet)
-* Replace ulong with zend_ulong [b4eb158a] (Remi Collet)
-* Replace uint with uint32_t [d6fc5c73] (Remi Collet)
-* Fix regression for conntecting to ports &gt; 32767 [1f41da64] (Owen Smith)
-* RedisCluster segfaults after second connection with cache_slots enabled [f52cd237, cb5d6b94] (Pavlo Yatsukhnenko, Michael Grunder)
-* Documentation improvements (Michael Grunder)
+This release contains only bugfix for unix-socket connection.
+
+* Fix fail to connect to redis through unix socket [2bae8010, 9f4ededa] (Pavlo Yatsukhnenko, Michael Grunder)
+* Documentation improvements (@fitztrev)
  </notes>
  <contents>
   <dir name="/">
@@ -52,8 +50,8 @@ This release contains bugfixes and changes that necessary for PHP-7.4 compatibil
    <file md5sum="f56a91842e1a56820efe3f35fcfa486e" name="liblzf/lzf_c.c" role="src" />
    <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
    <file md5sum="8e771b384ae49bdd930083e563cbec41" name="tests/RedisArrayTest.php" role="test" />
-   <file md5sum="890697c0e1bef676e4b9084ae96b1042" name="tests/RedisClusterTest.php" role="test" />
-   <file md5sum="23736805ac3a167532b001f351067eeb" name="tests/RedisTest.php" role="test" />
+   <file md5sum="0308d8728377dc667696c7d04719ff7b" name="tests/RedisClusterTest.php" role="test" />
+   <file md5sum="d8565f51f2a88bef02efe295bc7339cf" name="tests/RedisTest.php" role="test" />
    <file md5sum="dafb563171292547923bd338e19c873a" name="tests/TestRedis.php" role="test" />
    <file md5sum="cdf9ad8d2208149c92f98dd891a328d2" name="tests/TestSuite.php" role="test" />
    <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
@@ -63,29 +61,29 @@ This release contains bugfixes and changes that necessary for PHP-7.4 compatibil
    <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
    <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
-   <file md5sum="b2ea4496331042a8b44c0cd6566d635d" name="README.markdown" role="doc" />
-   <file md5sum="aa8b91363ab3892b1f2f7fa1cd62c65a" name="INSTALL.markdown" role="src" />
+   <file md5sum="cddfc6a4f7e128d74045d0f0fad886fa" name="README.markdown" role="doc" />
+   <file md5sum="0cfd2cd5caed789ba66449fc8b2376c4" name="INSTALL.markdown" role="src" />
    <file md5sum="0c9baef80f56a5fb42fa80938785b50f" name="arrays.markdown" role="doc" />
-   <file md5sum="64f55e1ecfdfa1f27b6e886db981d5d5" name="cluster.markdown" role="doc" />
-   <file md5sum="25dc0d9a5586947dbe5e07182dcb67e8" name="cluster_library.c" role="src" />
+   <file md5sum="90e53c699ed03fc895774f3033961b22" name="cluster.markdown" role="doc" />
+   <file md5sum="218e9db17db944681b6f9160c12f1133" name="cluster_library.c" role="src" />
    <file md5sum="c12accaf95249a2b054689793359b51d" name="cluster_library.h" role="src" />
-   <file md5sum="9725a5e4a69f8866ee15f82ad3277b20" name="common.h" role="src" />
-   <file md5sum="f449c624e6dc55871fc5300c1a93cd8f" name="config.m4" role="src" />
+   <file md5sum="2b708e9a4e6694ff3610406b62363f5f" name="common.h" role="src" />
+   <file md5sum="98a3f3f5be95db476d0cd96987410acd" name="config.m4" role="src" />
    <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="7e654f56293b6ad9f80155eac23cd55b" name="library.c" role="src" />
-   <file md5sum="e03cde25d52490842308ba8f78188635" name="library.h" role="src" />
-   <file md5sum="148e5105bcb8bfe3d45a39cc0046681d" name="php_redis.h" role="src" />
-   <file md5sum="cb2141d6d77c49ef047d2f8b9989f652" name="redis.c" role="src" />
-   <file md5sum="c40f11b7ae87e0bcd73ce389c2ded060" name="redis_array.c" role="src" />
+   <file md5sum="b4c97926f7bfba8db5eb6ff503ed87cf" name="library.c" role="src" />
+   <file md5sum="243df77a5ce840844e58d4e32ad9c717" name="library.h" role="src" />
+   <file md5sum="464e8f6ef2a4e9fcd80aaa6d44f51e84" name="php_redis.h" role="src" />
+   <file md5sum="2b53563b02d893438c5ddb42f1f5e59e" name="redis.c" role="src" />
+   <file md5sum="0d91977b24273e5dc30564c17730520a" name="redis_array.c" role="src" />
    <file md5sum="547fac3524fee8d876e9fdd51b14dad4" name="redis_array.h" role="src" />
    <file md5sum="568bb1a3bdaad88e0c4e153d4cf84799" name="redis_array_impl.c" role="src" />
    <file md5sum="74349e579e731545cf533b1105e625aa" name="redis_array_impl.h" role="src" />
-   <file md5sum="59ef5d86ddab1edd1abdabb9d6c779f0" name="redis_cluster.c" role="src" />
+   <file md5sum="859f031c4852a8dc9d340496c5c8c2d8" name="redis_cluster.c" role="src" />
    <file md5sum="2abe4720e6839b331df8bc001a30eed6" name="redis_cluster.h" role="src" />
-   <file md5sum="63cb0eaaad2ea263226be76817bdfc2c" name="redis_commands.c" role="src" />
+   <file md5sum="1abea3ff3776d9ff553aa2d9132e4767" name="redis_commands.c" role="src" />
    <file md5sum="5b370ee57572fec99016b4422ee32713" name="redis_commands.h" role="src" />
-   <file md5sum="edc011937a8836b2d4efed62073fafe9" name="redis_session.c" role="src" />
+   <file md5sum="3b9b79d329942430a0874c9b596d479e" name="redis_session.c" role="src" />
    <file md5sum="460f37ce69ec58a24537ac1e914f85e2" name="redis_session.h" role="src" />
   </dir>
  </contents>
@@ -104,6 +102,7 @@ This release contains bugfixes and changes that necessary for PHP-7.4 compatibil
  <extsrcrelease>
   <configureoption default="no" name="enable-redis-igbinary" prompt="enable igbinary serializer support?" />
   <configureoption default="no" name="enable-redis-lzf" prompt="enable lzf compression support?" />
+  <configureoption default="no" name="enable-redis-zstd" prompt="enable zstd compression support?" />
  </extsrcrelease>
  <changelog>
   <release>
@@ -112,19 +111,17 @@ This release contains bugfixes and changes that necessary for PHP-7.4 compatibil
     <api>stable</api>
    </stability>
    <version>
-    <release>5.0.2</release>
-    <api>5.0.0</api>
+    <release>5.1.1</release>
+    <api>5.1.0</api>
    </version>
-   <date>2019-07-29</date>
+   <date>2019-11-11</date>
    <notes>
-This release contains bugfixes and changes that necessary for PHP-7.4 compatibility
+phpredis 5.1.1
 
-* Cleanup TSRMLS_* usage [94380227] (Remi Collet)
-* Replace ulong with zend_ulong [b4eb158a] (Remi Collet)
-* Replace uint with uint32_t [d6fc5c73] (Remi Collet)
-* Fix regression for conntecting to ports &gt; 32767 [1f41da64] (Owen Smith)
-* RedisCluster segfaults after second connection with cache_slots enabled [f52cd237, cb5d6b94] (Pavlo Yatsukhnenko, Michael Grunder)
-* Documentation improvements (Michael Grunder)
+This release contains only bugfix for unix-socket connection.
+
+* Fix fail to connect to redis through unix socket [2bae8010, 9f4ededa] (Pavlo Yatsukhnenko, Michael Grunder)
+* Documentation improvements (@fitztrev)
    </notes>
   </release>
   <release>
@@ -133,14 +130,37 @@ This release contains bugfixes and changes that necessary for PHP-7.4 compatibil
     <api>stable</api>
    </stability>
    <version>
-    <release>5.0.1</release>
-    <api>5.0.0</api>
+    <release>5.1.0</release>
+    <api>5.1.0</api>
    </version>
-   <date>2019-07-12</date>
+   <date>2019-10-31</date>
    <notes>
-This release contains only bugfix for one critical issue
+This release contains important bugfixes and improvements.
 
-* RedisCluster segfaults after second connection with cache_slots enabled [327cf0bd] (Pavlo Yatsukhnenko)
+phpredis 5.1.0
+
+* Allow to specify scheme for session handler [53a8bcc7] (Pavlo Yatsukhnenko)
+* Add documentation for hyperloglog [75a6f3fa, 96a0f0c3, 9686757a] (@rlunar)
+
+phpredis 5.1.0RC2
+
+* Fix missing null byte in PHP_MINFO_FUNCTION [8bc2240c] (Remi Collet)
+* Remove dead code generic_unsubscribe_cmd [8ee4abbc] (Pavlo Yatsukhnenko)
+* Add documentation for zpopmin and zpopmax [99ec24b3, 4ab1f940] (@alexander-schranz)
+
+phpredis 5.1.0RC1
+
+* Fix regression for multihost_distribute_call added in 112c77e3 [fbe0f804] (Pavlo Yatsukhnenko)
+* Fix regression for conntecting to unix sockets with relative path added in 1f41da64 [17b139d8, 7ef17ce1] (Pavlo Yatsukhnenko)
+* Fix unix-socket detection logic broken in 418428fa [a080b73f] (Pavlo Yatsukhnenko)
+* Fix memory leak and bug with getLastError for redis_mbulk_reply_assoc and redis_mbulk_reply_zipped. [7f42d628, 3a622a07] (Pavlo Yatsukhnenko), (Michael Grunder)
+* Fix bug with password contain &quot;#&quot; for redis_session [2bb08680] (Pavlo Yatsukhnenko)
+* Add optional support for Zstd compression, using --enable-redis-ztsd. This requires libzstd version &gt;= 1.3.0 [2abc61da] (Remi Collet)
+* Fix overallocation in RedisCluster directed node commands [cf93649] (Michael Grunder)
+* Also attach slaves when caching cluster slots [0d6d3fdd, b114fc26] (Michael Grunder)
+* Use zend_register_persistent_resource_ex for connection pooling [fdada7ae, 7c6c43a6] (Pavlo Yatsukhnenko)
+* Refactor redis_session [91a8e734, 978c3074] (Pavlo Yatsukhnenko)
+* Documentation improvements (@Steveb-p, @tangix, @ljack-adista, @jdreesen, Michael Grunder)
    </notes>
   </release>
   <release>
@@ -205,48 +225,7 @@ phpredis 5.0.0RC1
    <notes>
 phpredis 4.3.0
 
-This is probably the latest release with PHP 5 suport!!!
-
-* Proper persistent connections pooling implementation [a3703820, c76e00fb, 0433dc03, c75b3b93] (Pavlo Yatsukhnenko)
-* RedisArray auth [b5549cff, 339cfa2b, 6b411aa8] (Pavlo Yatsukhnenko)
-* Use zend_string for storing key hashing algorithm [8cd165df, 64e6a57f] (Pavlo Yatsukhnenko)
-* Add ZPOPMAX and ZPOPMIN support [46f03561, f89e941a, 2ec7d91a] (@mbezhanov, Michael Grunder)
-* Implement GEORADIUS_RO and GEORADIUSBYMEMBER_RO [22d81a94] (Michael Grunder)
-* Add callback parameter to subscribe/psubscribe arginfo [0653ff31] (Pavlo Yatsukhnenko)
-* Don&apos;t check the number affected keys in PS_UPDATE_TIMESTAMP_FUNC [b00060ce] (Pavlo Yatsukhnenko)
-* Xgroup updates [15995c06] (Michael Grunder)
-* RedisCluster auth [c5994f2a] (Pavlo Yatsukhnenko)
-* Cancel pipeline mode without executing commands [789256d7] (Pavlo Yatsukhnenko)
-* Use zend_string for pipeline_cmd [e98f5116] (Pavlo Yatsukhnenko)
-* Different key hashing algorithms from hash extension [850027ff] (Pavlo Yatsukhnenko)
-* Breaking the lock acquire loop in case of network problems [61889cd7] (@SkydiveMarius)
-* Implement consistent hashing algorithm for RedisArray [bb32e6f3, 71922bf1] (Pavlo Yatsukhnenko)
-* Use zend_string for storing RedisArray hosts [602740d3, 3e7e1c83] (Pavlo Yatsukhnenko)
-* Update lzf_compress to be compatible with PECL lzf extension [b27fd430] (@jrchamp)
-* Fix RedisCluster keys memory leak [3b56b7db] (Michael Grunder)
-* Directly use return_value in RedisCluster::keys method [ad10a49e] (Pavlo Yatsukhnenko)
-* Fix segfault in Redis Cluster with inconsistent configuration [72749916, 6e455e2e] (Pavlo Yatsukhnenko)
-* Masters info leakfix [91bd7426] (Michael Grunder)
-* Refactor redis_sock_read_bulk_reply [bc4dbc4b] (Pavlo Yatsukhnenko)
-* Remove unused parameter lazy_connect from redis_sock_create [c0793e8b] (Pavlo Yatsukhnenko)
-* Remove useless ZEND_ACC_[C|D]TOR. [bc9b5597] (@twosee)
-* Documentation improvements (@fanjiapeng, @alexander-schranz, @hmc, Pavlo Yatsukhnenko, Michael Grunder)
-   </notes>
-  </release>
-  <release>
-   <stability>
-    <release>stable</release>
-    <api>stable</api>
-   </stability>
-   <version>
-    <release>4.3.0</release>
-    <api>4.3.0</api>
-   </version>
-   <date>2019-03-13</date>
-   <notes>
-phpredis 4.3.0
-
-This is probably the latest release with PHP 5 suport!!!
+This is probably the last release with PHP 5 suport!!!
 
 * Proper persistent connections pooling implementation [a3703820, c76e00fb, 0433dc03, c75b3b93] (Pavlo Yatsukhnenko)
 * RedisArray auth [b5549cff, 339cfa2b, 6b411aa8] (Pavlo Yatsukhnenko)
