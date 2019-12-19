@@ -4485,13 +4485,25 @@ class Redis_Test extends TestSuite
         if (!defined('Redis::COMPRESSION_LZF')) {
             $this->markTestSkipped();
         }
-        $this->checkCompression(Redis::COMPRESSION_LZF);
+        $this->checkCompression(Redis::COMPRESSION_LZF, 0);
     }
 
-    private function checkCompression($mode)
+    public function testCompressionZSTD()
+    {
+        if (!defined('Redis::COMPRESSION_ZSTD')) {
+            $this->markTestSkipped();
+        }
+        $this->checkCompression(Redis::COMPRESSION_ZSTD, 0);
+        $this->checkCompression(Redis::COMPRESSION_ZSTD, 9);
+    }
+
+    private function checkCompression($mode, $level)
     {
         $this->assertTrue($this->redis->setOption(Redis::OPT_COMPRESSION, $mode) === TRUE);  // set ok
         $this->assertTrue($this->redis->getOption(Redis::OPT_COMPRESSION) === $mode);    // get ok
+
+        $this->assertTrue($this->redis->setOption(Redis::OPT_COMPRESSION_LEVEL, $level) === TRUE);
+        $this->assertTrue($this->redis->getOption(Redis::OPT_COMPRESSION_LEVEL) === $level);
 
         $val = 'xxxxxxxxxx';
         $this->redis->set('key', $val);
@@ -5867,6 +5879,62 @@ class Redis_Test extends TestSuite
         foreach (['first-entry', 'last-entry'] as $key) {
             $this->assertTrue(array_key_exists($key, $info));
             $this->assertTrue(is_array($info[$key]));
+        }
+    }
+
+    /* If we detect a unix socket make sure we can connect to it in a variety of ways */
+    public function testUnixSocket() {
+        if ( ! file_exists("/tmp/redis.sock")) {
+            return $this->markTestSkipped();
+        }
+
+        $arr_sock_tests = [
+            ["/tmp/redis.sock"],
+            ["/tmp/redis.sock", null],
+            ["/tmp/redis.sock", 0],
+            ["/tmp/redis.sock", -1],
+        ];
+
+        try {
+            foreach ($arr_sock_tests as $arr_args) {
+                $obj_r = new Redis();
+
+                if (count($arr_args) == 2) {
+                    @$obj_r->connect($arr_args[0], $arr_args[1]);
+                } else {
+                    @$obj_r->connect($arr_args[0]);
+                }
+
+                $this->assertTrue($obj_r->ping());
+            }
+        } catch (Exception $ex) {
+            $this->assertTrue(false);
+        }
+    }
+
+    /* Test high ports if we detect Redis running there */
+    public function testHighPorts() {
+        $arr_ports = [32767, 32768, 32769];
+        $arr_test_ports = [];
+
+        foreach ($arr_ports as $port) {
+            if (is_resource(@fsockopen('localhost', $port))) {
+                $arr_test_ports[] = $port;
+            }
+        }
+
+        if ( ! $arr_test_ports) {
+            return $this->markTestSkipped();
+        }
+
+        foreach ($arr_test_ports as $port) {
+            $obj_r = new Redis();
+            try {
+                @$obj_r->connect('localhost', $port);
+                $this->assertTrue($obj_r->ping());
+            } catch(Exception $ex) {
+                $this->assertTrue(false);
+            }
         }
     }
 
