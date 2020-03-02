@@ -1,3 +1,9 @@
+php-redis (5.2.0+4.3.0-1) unstable; urgency=medium
+
+  * New upstream version 5.2.0+4.3.0
+
+ -- Ondřej Surý <ondrej@debian.org>  Mon, 02 Mar 2020 09:07:04 +0100
+
 php-redis (5.1.1+4.3.0-1) unstable; urgency=medium
 
   * New upstream version 5.1.1+4.3.0
