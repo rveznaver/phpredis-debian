@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<package packagerversion="1.10.6" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
+<package packagerversion="1.10.9" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
  <name>redis</name>
  <channel>pecl.php.net</channel>
  <summary>PHP extension for interfacing with Redis</summary>
@@ -22,11 +22,11 @@
   <email>n.favrefelix@gmail.com</email>
   <active>no</active>
  </lead>
- <date>2019-11-11</date>
- <time>07:36:41</time>
+ <date>2020-03-02</date>
+ <time>03:46:12</time>
  <version>
-  <release>5.1.1</release>
-  <api>5.1.0</api>
+  <release>5.2.0</release>
+  <api>5.2.0</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,12 +34,54 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 5.1.1
+phpredis 5.2.0
 
-This release contains only bugfix for unix-socket connection.
+- There were no changes between 5.2.0RC2 and 5.2.0.
 
-* Fix fail to connect to redis through unix socket [2bae8010, 9f4ededa] (Pavlo Yatsukhnenko, Michael Grunder)
-* Documentation improvements (@fitztrev)
+phpredis 5.2.0RC2
+
+* Include RedisSentinelTest.php in package.xml! [eddbfc8f] (Michael Grunder)
+* Fix -Wmaybe-uninitialized warning [740b8c87] (Remi Collet)
+* Fix improper destructor when zipping values and scores [371ae7ae]
+  (Michael Grunder)
+* Use php_rand instead of php_mt_rand for liveness challenge string
+  [9ef2ed89] (Michael Grunder)
+
+phpredis 5.2.0RC1
+
+This release contains initial support for Redis Sentinel as well as many
+smaller bug fixes and improvements.  It is especially of interest if you
+use persistent connections, as we&apos;ve added logic to make sure they are in
+a good state when retreving them from the pool.
+
+IMPORTANT: Sentinel support is considered experimental and the API
+           will likely change based on user feedback.
+
+* Sponsors
+  ~ Audiomack.com - https://audiomack.com
+  ~ Till Kruss - https://github.com/tillkruss
+
+---
+
+* Initial support for RedisSentinel [90cb69f3, c94e28f1, 46da22b0, 5a609fa4,
+  383779ed] (Pavlo Yatsukhnenko)
+
+* Houskeeping (spelling, doc changes, etc) [23f9de30, d07a8df6, 2d39b48d,
+  0ef488fc, 2c35e435, f52bd8a8, 2ddc5f21, 1ff7dfb7, db446138] (Tyson Andre,
+  Pavlo Yatsukhnenko, Michael Grunder, Tyson Andre)
+
+* Fix for ASK redirections [ba73fbee] (Michael Grunder)
+* Create specific &apos;test skipped&apos; exception [c3d83d44] (Michael Grunder)
+* Fixed memory leaks in RedisCluster [a107c9fc] (Michael Grunder)
+* Fixes for session lifetime values that underflow or overflow  [7a79ad9c,
+  3c48a332] (Michael Grunder)
+* Enables slot caching for Redis Cluster [23b1a9d8] (Michael Booth)
+
+* Support TYPE argument for SCAN [8eb39a26, b1724b84, 53fb36c9, 544e641b]
+  (Pavlo Yatsukhnenko)
+
+* Added challenge/response mechanism for persistent connections [a5f95925,
+  25cdaee6, 7b6072e0, 99ebd0cc, 3243f426] (Pavlo Yatsukhnenko, Michael Grunder)
  </notes>
  <contents>
   <dir name="/">
@@ -50,10 +92,11 @@ This release contains only bugfix for unix-socket connection.
    <file md5sum="f56a91842e1a56820efe3f35fcfa486e" name="liblzf/lzf_c.c" role="src" />
    <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
    <file md5sum="8e771b384ae49bdd930083e563cbec41" name="tests/RedisArrayTest.php" role="test" />
-   <file md5sum="0308d8728377dc667696c7d04719ff7b" name="tests/RedisClusterTest.php" role="test" />
-   <file md5sum="d8565f51f2a88bef02efe295bc7339cf" name="tests/RedisTest.php" role="test" />
-   <file md5sum="dafb563171292547923bd338e19c873a" name="tests/TestRedis.php" role="test" />
-   <file md5sum="cdf9ad8d2208149c92f98dd891a328d2" name="tests/TestSuite.php" role="test" />
+   <file md5sum="c5c4a26d25f0cbe22e00cfd14d5046bf" name="tests/RedisClusterTest.php" role="test" />
+   <file md5sum="bded559e9591a76ba7185446fa29fc29" name="tests/RedisSentinelTest.php" role="test" />
+   <file md5sum="92cf4dbd182f25bd877447225ff909ed" name="tests/RedisTest.php" role="test" />
+   <file md5sum="985ab80d6424742de994c36c2715cb14" name="tests/TestRedis.php" role="test" />
+   <file md5sum="f05c736a985c2492c37583278398c757" name="tests/TestSuite.php" role="test" />
    <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
    <file md5sum="41d74e22d416b8f211e9faa54c91f028" name="tests/regenerateSessionId.php" role="test" />
    <file md5sum="ad0055d6a24b8b4d8b02bd95e561ba5e" name="tests/startSession.php" role="test" />
@@ -61,30 +104,35 @@ This release contains only bugfix for unix-socket connection.
    <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
    <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
-   <file md5sum="cddfc6a4f7e128d74045d0f0fad886fa" name="README.markdown" role="doc" />
+   <file md5sum="32377079e1adaf19457760b1d26d41d6" name="README.markdown" role="doc" />
    <file md5sum="0cfd2cd5caed789ba66449fc8b2376c4" name="INSTALL.markdown" role="src" />
-   <file md5sum="0c9baef80f56a5fb42fa80938785b50f" name="arrays.markdown" role="doc" />
-   <file md5sum="90e53c699ed03fc895774f3033961b22" name="cluster.markdown" role="doc" />
-   <file md5sum="218e9db17db944681b6f9160c12f1133" name="cluster_library.c" role="src" />
-   <file md5sum="c12accaf95249a2b054689793359b51d" name="cluster_library.h" role="src" />
+   <file md5sum="89d0886085e6a4bcc43ef77948620814" name="arrays.markdown" role="doc" />
+   <file md5sum="3cdcdbe7741817248f9bfac4dfd4a881" name="cluster.markdown" role="doc" />
+   <file md5sum="dc17c1ecdcca469aed66aadf54735e67" name="sentinel.markdown" role="doc" />
+   <file md5sum="153da45ee17cb7eb24a1c8df6a7d8315" name="cluster_library.c" role="src" />
+   <file md5sum="cdd08daf5d4803b09ce638a961013672" name="cluster_library.h" role="src" />
    <file md5sum="2b708e9a4e6694ff3610406b62363f5f" name="common.h" role="src" />
-   <file md5sum="98a3f3f5be95db476d0cd96987410acd" name="config.m4" role="src" />
-   <file md5sum="61b9a472763a861ac811b0c582aac1e6" name="config.w32" role="src" />
+   <file md5sum="01419cb2171a32087c94ad84a39c470b" name="config.m4" role="src" />
+   <file md5sum="f434a1c16ff547fe903529b178e95095" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="b4c97926f7bfba8db5eb6ff503ed87cf" name="library.c" role="src" />
+   <file md5sum="133eb4c2d540ae3a59f1be1642226149" name="library.c" role="src" />
    <file md5sum="243df77a5ce840844e58d4e32ad9c717" name="library.h" role="src" />
-   <file md5sum="464e8f6ef2a4e9fcd80aaa6d44f51e84" name="php_redis.h" role="src" />
-   <file md5sum="2b53563b02d893438c5ddb42f1f5e59e" name="redis.c" role="src" />
-   <file md5sum="0d91977b24273e5dc30564c17730520a" name="redis_array.c" role="src" />
+   <file md5sum="a8b79c005adff94984d256a6fd6fbe24" name="php_redis.h" role="src" />
+   <file md5sum="afb3aca82cc4a0a6c372ff8da4063301" name="redis.c" role="src" />
+   <file md5sum="cfab9236ae283789f9a41071442af635" name="redis_array.c" role="src" />
    <file md5sum="547fac3524fee8d876e9fdd51b14dad4" name="redis_array.h" role="src" />
-   <file md5sum="568bb1a3bdaad88e0c4e153d4cf84799" name="redis_array_impl.c" role="src" />
+   <file md5sum="2a49ab894d4b9f38efa8f130f5e4ee8e" name="redis_array_impl.c" role="src" />
    <file md5sum="74349e579e731545cf533b1105e625aa" name="redis_array_impl.h" role="src" />
-   <file md5sum="859f031c4852a8dc9d340496c5c8c2d8" name="redis_cluster.c" role="src" />
+   <file md5sum="859db32adeedc63878094d70396f020c" name="redis_cluster.c" role="src" />
    <file md5sum="2abe4720e6839b331df8bc001a30eed6" name="redis_cluster.h" role="src" />
-   <file md5sum="1abea3ff3776d9ff553aa2d9132e4767" name="redis_commands.c" role="src" />
-   <file md5sum="5b370ee57572fec99016b4422ee32713" name="redis_commands.h" role="src" />
-   <file md5sum="3b9b79d329942430a0874c9b596d479e" name="redis_session.c" role="src" />
+   <file md5sum="6c6366cea5f0c4ca97d9d4466a7a700d" name="redis_commands.c" role="src" />
+   <file md5sum="450ae934d3f39f5fb4cc8a8cd2a523ea" name="redis_commands.h" role="src" />
+   <file md5sum="5d73dda9b02132b71b7495c93b2fa9a5" name="redis_session.c" role="src" />
    <file md5sum="460f37ce69ec58a24537ac1e914f85e2" name="redis_session.h" role="src" />
+   <file md5sum="91e420c1978118adc44ad703b069825a" name="redis_sentinel.c" role="src" />
+   <file md5sum="c49385b26166b5f6e0673ccff35c3fde" name="redis_sentinel.h" role="src" />
+   <file md5sum="53aaabb8012501d1c37b42bf0da0583a" name="sentinel_library.c" role="src" />
+   <file md5sum="d8ce14c367d313d9086f2f24f71a77cb" name="sentinel_library.h" role="src" />
   </dir>
  </contents>
  <dependencies>
@@ -105,6 +153,63 @@ This release contains only bugfix for unix-socket connection.
   <configureoption default="no" name="enable-redis-zstd" prompt="enable zstd compression support?" />
  </extsrcrelease>
  <changelog>
+  <release>
+   <stability>
+    <release>alpha</release>
+    <api>alpha</api>
+   </stability>
+   <version>
+    <release>5.2.0RC2</release>
+    <api>5.2.0RC2</api>
+   </version>
+   <date>2020-02-21</date>
+   <notes>
+phpredis 5.2.0RC2
+
+* Include RedisSentinelTest.php in package.xml! [eddbfc8f] (Michael Grunder)
+* Fix -Wmaybe-uninitialized warning [740b8c87] (Remi Collet)
+* Fix improper destructor when zipping values and scores [371ae7ae]
+  (Michael Grunder)
+* Use php_rand instead of php_mt_rand for liveness challenge string
+  [9ef2ed89] (Michael Grunder)
+
+phpredis 5.2.0RC1
+
+This release contains initial support for Redis Sentinel as well as many
+smaller bug fixes and improvements.  It is especially of interest if you
+use persistent connections, as we&apos;ve added logic to make sure they are in
+a good state when retreving them from the pool.
+
+IMPORTANT: Sentinel support is considered experimental and the API
+           will likely change based on user feedback.
+
+* Sponsors
+  ~ Audiomack.com - https://audiomack.com
+  ~ Till Kruss - https://github.com/tillkruss
+
+---
+
+* Initial support for RedisSentinel [90cb69f3, c94e28f1, 46da22b0, 5a609fa4,
+  383779ed] (Pavlo Yatsukhnenko)
+
+* Houskeeping (spelling, doc changes, etc) [23f9de30, d07a8df6, 2d39b48d,
+  0ef488fc, 2c35e435, f52bd8a8, 2ddc5f21, 1ff7dfb7, db446138] (Tyson Andre,
+  Pavlo Yatsukhnenko, Michael Grunder, Tyson Andre)
+
+* Fix for ASK redirections [ba73fbee] (Michael Grunder)
+* Create specific &apos;test skipped&apos; exception [c3d83d44] (Michael Grunder)
+* Fixed memory leaks in RedisCluster [a107c9fc] (Michael Grunder)
+* Fixes for session lifetime values that underflow or overflow  [7a79ad9c,
+  3c48a332] (Michael Grunder)
+* Enables slot caching for Redis Cluster [23b1a9d8] (Michael Booth)
+
+* Support TYPE argument for SCAN [8eb39a26, b1724b84, 53fb36c9, 544e641b]
+  (Pavlo Yatsukhnenko)
+
+* Added challenge/response mechanism for persistent connections [a5f95925,
+  25cdaee6, 7b6072e0, 99ebd0cc, 3243f426] (Pavlo Yatsukhnenko, Michael Grunder)
+   </notes>
+  </release>
   <release>
    <stability>
     <release>stable</release>
