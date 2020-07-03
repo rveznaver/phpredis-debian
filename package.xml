@@ -22,11 +22,11 @@
   <email>n.favrefelix@gmail.com</email>
   <active>no</active>
  </lead>
- <date>2020-03-19</date>
- <time>18:20:42</time>
+ <date>2020-06-30</date>
+ <time>22:18:16</time>
  <version>
-  <release>5.2.1</release>
-  <api>5.2.1</api>
+  <release>5.3.0</release>
+  <api>5.3.0</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,17 +34,83 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 5.2.1
+phpredis 5.3.0
 
-This is a bugfix release that fixes `redis-&gt;zAdd` arginfo as well as a
-segfault when closing persistent connections.
+This release contains initial support for Redis 6 ACLs, LZ4 compression,
+and many more fixes and improvements.
 
-* Fix arginfo for Redis::zadd [a8e2b021] (Pavlo Yatsukhnenko)
-* Fix segfault on closing persistent stream [b7f9df75] (Pavlo Yatsukhnenko)
+You can find a detailed list of changes in Changelog.md and package.xml
+
+A special thanks to BlueHost for sponsoring ACL support \o/
 
 * Sponsors
-  ~ Audiomack.com - https://audiomack.com
-  ~ Till Kruss - https://github.com/tillkruss
+  ~ Audiomack - https://audiomack.com
+  ~ BlueHost - https://bluehost.com
+  ~ Redis Cache Pro for WordPress - https://wprediscache.com
+  ~ Avtandil Kikabidze - https://github.com/akalongman
+
+phpredis 5.3.0
+
+- There were no changes between 5.3.0RC2 and 5.3.0.
+
+---
+
+phpredis 5.3.0RC2
+
+---
+
+* Fix LZ4 configuration and use pkg-config if we have it [df398cb0]
+  (Remi Collet)
+* Make sure persistent pool ID is NULL terminated [0838b5bd, 57bb95bf]
+  (Michael Grunder)
+* Run LZ4 tests in Travis [3ba3f06d] (Michael Grunder)
+
+phpredis 5.3.0RC1
+
+---
+
+* Support for Redis 6 ACLs [a311cc4e] (Michael Grunder)
+* LZ4 Compression [04def9fb] (Ilia Alshanetsky)
+* Support for new Redis 6 arguments (XINFO FULL, SET KEEPTTL) [a0c53e0b,
+  f9c7bb57] (Michael Grunder, Victor Kislov)
+* Support for TLS connections [890ee0e6, b0671296] (Pavlo Yatsukhnenko)
+* New option Redis::SCAN_PREFIX, Redis::SCAN_NOPREFIX [e80600e2] (Pavlo
+  Yatsukhnenko)
+* Configurable unit test authentication arguments [e37f38a3, 201a9759]
+  (Pavlo Yatsukhnenko, Michael Grunder)
+* Improved cluster slot caching mechanism to fix a couple of bugs and make
+  it more efficient. [5ca4141c] (Michael Grunder)
+* Stop calling Redis constructor when creating a RedisArray [e41e19a8]
+  (Pavlo Yatsukhnenko)
+* Use ZEND_LONG_FMT instead of system `long` [5bf88124] (Michael Grunder)
+* Use long for SCAN iteration to fix potential overflow [f13f9b7c]
+  (Victor Kislov)
+* Fix config.m4 to test for the variable $PHP_REDIS_JSON and not the
+  literal PHP_REDIS_JSON [20a3dc72] (Mizuki Nakano)
+* Fix compiler warnings [b9b383f4, 215828e] (Remi Collet),
+  Pavlo Yatsukhnenko)
+* Avoid use-after-free of RediSock [8c45816d] (Pavlo Yatsukhnenko)
+* Fixed ZADD arginfo [a8e2b021] (Pavlo Yatsukhnenko)
+* Store AUTH information in flags RedisSock rather than duplicating
+  information. [58dab564] (Pavlo Yatsukhnenko)
+* Refactor redis_sock_get_connection_pool logic. [73212e1]
+  (Pavlo Yatsukhnenko)
+* Updated documentation to show LPUSH and RPUSH are variadic and fixed DEL
+  documentation. [92f8dde1] (Michael Grunder)
+* Authenticate in redis_server_sock_open [4ef465b5] (Pavlo Yatsukhnenko)
+* Dynamically include json.so in unit tests based on configuration
+  [0ce7ca2f] (Michael Grunder)
+* Update save_path logic in Redis Cluster session unit tests [dd66fce]
+  (Pavlo Yatsukhnenko)
+* Refactoring various bits of logic [bbcf32a3, a42cf189, 460c8f29,
+  b7f9df75] (Pavlo Yatsukhnenko)
+* Use the portable `ZEND_LONG_FORMAT` family instead of C format specifiers
+  [b9b383f4](Remi Collet)
+* PHP 8 compatibility [9ee94ca4, 7e4c7b3e] (Pavlo Yatsukhnenko)
+* Refactor PHPREDIS_GET_OBJECT macro [d5dadaf6, 190c0d34]
+  (Pavlo Yatsukhnenko)
+* Fix documentation showing lPush and rPush are variadic [6808cd6a]
+  (Michael Grunder)
  </notes>
  <contents>
   <dir name="/">
@@ -54,47 +120,47 @@ segfault when closing persistent connections.
    <file md5sum="91a34efea468bc5c6796275f30b12c4b" name="liblzf/lzfP.h" role="src" />
    <file md5sum="f56a91842e1a56820efe3f35fcfa486e" name="liblzf/lzf_c.c" role="src" />
    <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
-   <file md5sum="8e771b384ae49bdd930083e563cbec41" name="tests/RedisArrayTest.php" role="test" />
-   <file md5sum="c5c4a26d25f0cbe22e00cfd14d5046bf" name="tests/RedisClusterTest.php" role="test" />
+   <file md5sum="fc0a6dafce83ba9245ab7f074490b484" name="tests/RedisArrayTest.php" role="test" />
+   <file md5sum="cc4f326e6808f3b80f6da3677d8bef86" name="tests/RedisClusterTest.php" role="test" />
    <file md5sum="bded559e9591a76ba7185446fa29fc29" name="tests/RedisSentinelTest.php" role="test" />
-   <file md5sum="92cf4dbd182f25bd877447225ff909ed" name="tests/RedisTest.php" role="test" />
-   <file md5sum="985ab80d6424742de994c36c2715cb14" name="tests/TestRedis.php" role="test" />
-   <file md5sum="f05c736a985c2492c37583278398c757" name="tests/TestSuite.php" role="test" />
+   <file md5sum="278cb748d599043fe45fd480cee8b4b8" name="tests/RedisTest.php" role="test" />
+   <file md5sum="11be96db34a61ad8c6cd0851736a6085" name="tests/TestRedis.php" role="test" />
+   <file md5sum="b1594a4ffe4f51a8af0a5687dc09d942" name="tests/TestSuite.php" role="test" />
    <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
    <file md5sum="41d74e22d416b8f211e9faa54c91f028" name="tests/regenerateSessionId.php" role="test" />
-   <file md5sum="ad0055d6a24b8b4d8b02bd95e561ba5e" name="tests/startSession.php" role="test" />
-   <file md5sum="91a9744e1472465cda5133f1bd4bf2eb" name="tests/make-cluster.sh" role="test" />
+   <file md5sum="1e8ead4f836caf9ddb07694c38c65f21" name="tests/startSession.php" role="test" />
+   <file md5sum="68bbc32df6f9ac6952c1929a9a65d984" name="tests/make-cluster.sh" role="test" />
    <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
    <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
-   <file md5sum="32377079e1adaf19457760b1d26d41d6" name="README.markdown" role="doc" />
+   <file md5sum="fe920bcef04549085e8b35ae2016aaa0" name="README.markdown" role="doc" />
    <file md5sum="0cfd2cd5caed789ba66449fc8b2376c4" name="INSTALL.markdown" role="src" />
    <file md5sum="89d0886085e6a4bcc43ef77948620814" name="arrays.markdown" role="doc" />
-   <file md5sum="3cdcdbe7741817248f9bfac4dfd4a881" name="cluster.markdown" role="doc" />
+   <file md5sum="b6274105b997027e409f941ec63b8a1e" name="cluster.markdown" role="doc" />
    <file md5sum="dc17c1ecdcca469aed66aadf54735e67" name="sentinel.markdown" role="doc" />
-   <file md5sum="153da45ee17cb7eb24a1c8df6a7d8315" name="cluster_library.c" role="src" />
-   <file md5sum="cdd08daf5d4803b09ce638a961013672" name="cluster_library.h" role="src" />
-   <file md5sum="24c4e6bf06c2f3714da2f74f97d30cb5" name="common.h" role="src" />
-   <file md5sum="01419cb2171a32087c94ad84a39c470b" name="config.m4" role="src" />
+   <file md5sum="1cdf70b621b0debfdbc1aa66cae8f393" name="cluster_library.c" role="src" />
+   <file md5sum="e65f9208a6362033f9430d49557fd3c9" name="cluster_library.h" role="src" />
+   <file md5sum="35d5820842dabe3a9a118fbfae2a29e7" name="common.h" role="src" />
+   <file md5sum="cf39e7eff255007143b8901049f44dda" name="config.m4" role="src" />
    <file md5sum="f434a1c16ff547fe903529b178e95095" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="ef2e2acce6bfa1049f53dee537ca8e1d" name="library.c" role="src" />
-   <file md5sum="243df77a5ce840844e58d4e32ad9c717" name="library.h" role="src" />
-   <file md5sum="01fb553f2dfd85275981f2aed31245c6" name="php_redis.h" role="src" />
-   <file md5sum="afb3aca82cc4a0a6c372ff8da4063301" name="redis.c" role="src" />
-   <file md5sum="cfab9236ae283789f9a41071442af635" name="redis_array.c" role="src" />
-   <file md5sum="547fac3524fee8d876e9fdd51b14dad4" name="redis_array.h" role="src" />
-   <file md5sum="2a49ab894d4b9f38efa8f130f5e4ee8e" name="redis_array_impl.c" role="src" />
-   <file md5sum="74349e579e731545cf533b1105e625aa" name="redis_array_impl.h" role="src" />
-   <file md5sum="859db32adeedc63878094d70396f020c" name="redis_cluster.c" role="src" />
-   <file md5sum="2abe4720e6839b331df8bc001a30eed6" name="redis_cluster.h" role="src" />
-   <file md5sum="6c6366cea5f0c4ca97d9d4466a7a700d" name="redis_commands.c" role="src" />
-   <file md5sum="450ae934d3f39f5fb4cc8a8cd2a523ea" name="redis_commands.h" role="src" />
-   <file md5sum="5d73dda9b02132b71b7495c93b2fa9a5" name="redis_session.c" role="src" />
+   <file md5sum="a2157b450b9a8d2ff593f8e773e8e26f" name="library.c" role="src" />
+   <file md5sum="16bbef53483fc581ef19e0307370112e" name="library.h" role="src" />
+   <file md5sum="f03ee5838afaa9816527573737ef4ad7" name="php_redis.h" role="src" />
+   <file md5sum="973845d60c3fa71f7d2a39576a8ae333" name="redis.c" role="src" />
+   <file md5sum="fc8998c90a6f12f0a247245270df76bc" name="redis_array.c" role="src" />
+   <file md5sum="c8be8aeb60f4ec2c594af4189a55c855" name="redis_array.h" role="src" />
+   <file md5sum="fac822ca583152f754c1dfc3f46c6a50" name="redis_array_impl.c" role="src" />
+   <file md5sum="842f455fa52de820d693723e05fa4e6e" name="redis_array_impl.h" role="src" />
+   <file md5sum="3a6e574914248060c7c1a1a25f635d85" name="redis_cluster.c" role="src" />
+   <file md5sum="1621c2b47868539556207373e6e106e5" name="redis_cluster.h" role="src" />
+   <file md5sum="343cbc85fe2f4a47717f613030dcaa86" name="redis_commands.c" role="src" />
+   <file md5sum="ffe46c3601f747ea94fa48a6afebd8a8" name="redis_commands.h" role="src" />
+   <file md5sum="b547724af383ddc9238a596403e1d5c8" name="redis_session.c" role="src" />
    <file md5sum="460f37ce69ec58a24537ac1e914f85e2" name="redis_session.h" role="src" />
-   <file md5sum="91e420c1978118adc44ad703b069825a" name="redis_sentinel.c" role="src" />
+   <file md5sum="1c53fc49e2f48ad59d3832b92ef6441d" name="redis_sentinel.c" role="src" />
    <file md5sum="c49385b26166b5f6e0673ccff35c3fde" name="redis_sentinel.h" role="src" />
-   <file md5sum="53aaabb8012501d1c37b42bf0da0583a" name="sentinel_library.c" role="src" />
+   <file md5sum="45a1e96163214425cd9a0425ea5b5808" name="sentinel_library.c" role="src" />
    <file md5sum="d8ce14c367d313d9086f2f24f71a77cb" name="sentinel_library.h" role="src" />
   </dir>
  </contents>
@@ -116,6 +182,55 @@ segfault when closing persistent connections.
   <configureoption default="no" name="enable-redis-zstd" prompt="enable zstd compression support?" />
  </extsrcrelease>
  <changelog>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>5.2.2</release>
+    <api>5.2.2</api>
+   </version>
+   <date>2020-05-05</date>
+   <notes>
+phpredis 5.2.2
+
+This is a bugfix release that contains a fix for authentication
+when using persistent connections, and an option to make the
+ECHO challenge response logic optional.
+
+* Inexpensive liveness check, and making ECHO optional [56898f81] (Pavlo Yatsukhnenko)
+* Move `AUTH` to `redis_sock_server_open` [80f2529b](Pavlo Yatsukhnenko)
+
+* Sponsors
+  ~ Audiomack.com - https://audiomack.com
+  ~ Till Kruss - https://github.com/tillkruss
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>5.2.1</release>
+    <api>5.2.1</api>
+   </version>
+   <date>2020-03-19</date>
+   <notes>
+phpredis 5.2.1
+
+This is a bugfix release that fixes `redis-&gt;zAdd` arginfo as well as a
+segfault when closing persistent connections.
+
+* Fix arginfo for Redis::zadd [a8e2b021] (Pavlo Yatsukhnenko)
+* Fix segfault on closing persistent stream [b7f9df75] (Pavlo Yatsukhnenko)
+
+* Sponsors
+  ~ Audiomack.com - https://audiomack.com
+  ~ Till Kruss - https://github.com/tillkruss
+   </notes>
+  </release>
   <release>
    <stability>
     <release>stable</release>
