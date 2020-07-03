@@ -1303,9 +1303,10 @@ int redis_blocking_pop_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
 int redis_set_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
                   char **cmd, int *cmd_len, short *slot, void **ctx)
 {
+    smart_string cmdstr = {0};
     zval *z_value, *z_opts=NULL;
     char *key = NULL, *exp_type = NULL, *set_type = NULL;
-    long expire = -1;
+    long expire = -1, exp_set = 0, keep_ttl = 0;
     size_t key_len;
 
     // Make sure the function is being called correctly
@@ -1336,7 +1337,9 @@ int redis_set_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
         ZEND_HASH_FOREACH_KEY_VAL(kt, idx, zkey, v) {
             ZVAL_DEREF(v);
             /* Detect PX or EX argument and validate timeout */
-            if (zkey && IS_EX_PX_ARG(ZSTR_VAL(zkey))) {
+            if (zkey && ZSTR_IS_EX_PX_ARG(zkey)) {
+                exp_set = 1;
+
                 /* Set expire type */
                 exp_type = ZSTR_VAL(zkey);
 
@@ -1346,44 +1349,54 @@ int redis_set_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
                 } else if (Z_TYPE_P(v) == IS_STRING) {
                     expire = atol(Z_STRVAL_P(v));
                 }
-
-                /* Expiry can't be set < 1 */
-                if (expire < 1) {
-                    return FAILURE;
-                }
-            } else if (Z_TYPE_P(v) == IS_STRING && IS_NX_XX_ARG(Z_STRVAL_P(v))) {
+            } else if (ZVAL_STRICMP_STATIC(v, "KEEPTTL")) {
+                keep_ttl  = 1;
+            } else if (ZVAL_IS_NX_XX_ARG(v)) {
                 set_type = Z_STRVAL_P(v);
             }
         } ZEND_HASH_FOREACH_END();
     } else if (z_opts && Z_TYPE_P(z_opts) == IS_LONG) {
-        /* Grab expiry and fail if it's < 1 */
         expire = Z_LVAL_P(z_opts);
-        if (expire < 1) {
-            return FAILURE;
-        }
+        exp_set = 1;
     }
 
-    /* Now let's construct the command we want */
-    if (exp_type && set_type) {
-        /* SET <key> <value> NX|XX PX|EX <timeout> */
-        *cmd_len = REDIS_CMD_SPPRINTF(cmd, "SET", "kvsls", key, key_len, z_value,
-                                     exp_type, 2, expire, set_type, 2);
-    } else if (exp_type) {
-        /* SET <key> <value> PX|EX <timeout> */
-        *cmd_len = REDIS_CMD_SPPRINTF(cmd, "SET", "kvsl", key, key_len, z_value,
-                                     exp_type, 2, expire);
-    } else if (set_type) {
-        /* SET <key> <value> NX|XX */
-        *cmd_len = REDIS_CMD_SPPRINTF(cmd, "SET", "kvs", key, key_len, z_value,
-                                     set_type, 2);
-    } else if (expire > 0) {
-        /* Backward compatible SETEX redirection */
-        *cmd_len = REDIS_CMD_SPPRINTF(cmd, "SETEX", "klv", key, key_len, expire,
-                                     z_value);
-    } else {
-        /* SET <key> <value> */
-        *cmd_len = REDIS_CMD_SPPRINTF(cmd, "SET", "kv", key, key_len, z_value);
+    /* Protect the user from syntax errors but give them some info about what's wrong */
+    if (exp_set && expire < 1) {
+        php_error_docref(NULL, E_WARNING, "EXPIRE can't be < 1");
+        return FAILURE;
+    } else if (exp_type && keep_ttl) {
+        php_error_docref(NULL, E_WARNING, "KEEPTTL can't be combined with EX or PX option");
+        return FAILURE;
     }
+
+    /* Backward compatibility:  If we are passed no options except an EXPIRE ttl, we
+     * actually execute a SETEX command */
+    if (expire > 0 && !exp_type && !set_type && !keep_ttl) {
+        *cmd_len = REDIS_CMD_SPPRINTF(cmd, "SETEX", "klv", key, key_len, expire, z_value);
+        return SUCCESS;
+    }
+
+    /* Calculate argc based on options set */
+    int argc = 2 + (exp_type ? 2 : 0) + (set_type != NULL) + (keep_ttl != 0);
+
+    /* Initial SET <key> <value> */
+    redis_cmd_init_sstr(&cmdstr, argc, "SET", 3);
+    redis_cmd_append_sstr_key(&cmdstr, key, key_len, redis_sock, slot);
+    redis_cmd_append_sstr_zval(&cmdstr, z_value, redis_sock);
+
+    if (exp_type) {
+        redis_cmd_append_sstr(&cmdstr, exp_type, strlen(exp_type));
+        redis_cmd_append_sstr_long(&cmdstr, expire);
+    }
+
+    if (set_type)
+        redis_cmd_append_sstr(&cmdstr, set_type, strlen(set_type));
+    if (keep_ttl)
+        redis_cmd_append_sstr(&cmdstr, "KEEPTTL", 7);
+
+    /* Push command and length to the caller */
+    *cmd = cmdstr.c;
+    *cmd_len = cmdstr.len;
 
     return SUCCESS;
 }
@@ -1671,7 +1684,7 @@ int redis_hmset_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
             mem_len = ZSTR_LEN(zkey);
             mem = ZSTR_VAL(zkey);
         } else {
-            mem_len = snprintf(kbuf, sizeof(kbuf), "%ld", (long)idx);
+            mem_len = snprintf(kbuf, sizeof(kbuf), ZEND_LONG_FMT, idx);
             mem = (char*)kbuf;
         }
 
@@ -2034,26 +2047,47 @@ int redis_pfcount_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
     return SUCCESS;
 }
 
+char *redis_variadic_str_cmd(char *kw, zval *argv, int argc, int *cmd_len) {
+    smart_string cmdstr = {0};
+    zend_string *zstr;
+    int i;
+
+    redis_cmd_init_sstr(&cmdstr, argc, kw, strlen(kw));
+
+    for (i = 0; i < argc; i++) {
+        zstr = zval_get_string(&argv[i]);
+        redis_cmd_append_sstr_zstr(&cmdstr, zstr);
+        zend_string_release(zstr);
+    }
+
+    *cmd_len = cmdstr.len;
+    return cmdstr.c;
+}
+
 int redis_auth_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
                    char **cmd, int *cmd_len, short *slot, void **ctx)
 {
-    char *pw;
-    size_t pw_len;
+    zend_string *user = NULL, *pass = NULL;
+    zval *ztest;
 
-    if (zend_parse_parameters(ZEND_NUM_ARGS(), "s", &pw, &pw_len)
-                             ==FAILURE)
+    if (zend_parse_parameters(ZEND_NUM_ARGS(), "z!", &ztest) == FAILURE ||
+        redis_extract_auth_info(ztest, &user, &pass) == FAILURE)
     {
         return FAILURE;
     }
 
-    // Construct our AUTH command
-    *cmd_len = REDIS_CMD_SPPRINTF(cmd, "AUTH", "s", pw, pw_len);
+    /* Construct either AUTH <user> <pass> or AUTH <pass> */
+    if (user && pass) {
+        *cmd_len = REDIS_CMD_SPPRINTF(cmd, "AUTH", "SS", user, pass);
+    } else {
+        *cmd_len = REDIS_CMD_SPPRINTF(cmd, "AUTH", "S", pass);
+    }
 
-    // Free previously allocated password, and update
-    if (redis_sock->auth) zend_string_release(redis_sock->auth);
-    redis_sock->auth = zend_string_init(pw, pw_len, 0);
+    redis_sock_set_auth(redis_sock, user, pass);
 
-    // Success
+    if (user) zend_string_release(user);
+    if (pass) zend_string_release(pass);
+
     return SUCCESS;
 }
 
@@ -2569,15 +2603,11 @@ int redis_zadd_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
         zval *z_opt;
         ZEND_HASH_FOREACH_VAL(Z_ARRVAL(z_args[1]), z_opt) {
             if (Z_TYPE_P(z_opt) == IS_STRING) {
-                if (Z_STRLEN_P(z_opt) == 2) {
-                    if (IS_NX_XX_ARG(Z_STRVAL_P(z_opt))) {
-                        exp_type = Z_STRVAL_P(z_opt);
-                    } else if (strncasecmp(Z_STRVAL_P(z_opt), "ch", 2) == 0) {
-                        ch = 1;
-                    }
-                } else if (Z_STRLEN_P(z_opt) == 4 &&
-                    strncasecmp(Z_STRVAL_P(z_opt), "incr", 4) == 0
-                ) {
+                if (ZVAL_IS_NX_XX_ARG(z_opt)) {
+                    exp_type = Z_STRVAL_P(z_opt);
+                } else if (ZVAL_STRICMP_STATIC(z_opt, "CH")) {
+                    ch = 1;
+                } else if (ZVAL_STRICMP_STATIC(z_opt, "INCR")) {
                     if (num > 4) {
                         // Only one score-element pair can be specified in this mode.
                         efree(z_args);
@@ -3807,33 +3837,49 @@ int redis_xgroup_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
     return FAILURE;
 }
 
-
-
 /* XINFO CONSUMERS key group
  * XINFO GROUPS key
- * XINFO STREAM key
+ * XINFO STREAM key [FULL [COUNT N]]
  * XINFO HELP */
 int redis_xinfo_cmd(INTERNAL_FUNCTION_PARAMETERS, RedisSock *redis_sock,
                      char **cmd, int *cmd_len, short *slot, void **ctx)
 {
-    char *op, *key, *arg;
+    char *op, *key, *arg = NULL;
     size_t oplen, keylen, arglen;
-    char fmt[4];
+    zend_long count = -1;
     int argc = ZEND_NUM_ARGS();
+    char fmt[] = "skssl";
 
-    if (argc > 3 || zend_parse_parameters(ZEND_NUM_ARGS(), "s|ss",
+    if (argc > 4 || zend_parse_parameters(ZEND_NUM_ARGS(), "s|ssl",
                                           &op, &oplen, &key, &keylen, &arg,
-                                          &arglen) == FAILURE)
+                                          &arglen, &count) == FAILURE)
     {
         return FAILURE;
     }
 
-    /* Our format is simply "s", "sk" or "sks" depending on argc */
-    memcpy(fmt, "sks", sizeof("sks")-1);
+    /* Handle everything except XINFO STREAM */
+    if (strncasecmp(op, "STREAM", 6) != 0) {
+        fmt[argc] = '\0';
+        *cmd_len = REDIS_CMD_SPPRINTF(cmd, "XINFO", fmt, op, oplen, key, keylen,
+                                      arg, arglen);
+        return SUCCESS;
+    }
+
+    /* 'FULL' is the only legal option to XINFO STREAM */
+    if (argc > 2 && strncasecmp(arg, "FULL", 4) != 0) {
+        php_error_docref(NULL, E_WARNING, "'%s' is not a valid option for XINFO STREAM", arg);
+        return FAILURE;
+    }
+
+    /* If we have a COUNT bump the argument count to account for the 'COUNT' literal */
+    if (argc == 4) argc++;
+
     fmt[argc] = '\0';
 
-    *cmd_len = REDIS_CMD_SPPRINTF(cmd, "XINFO", fmt, op, oplen, key, keylen,
-                                  arg, arglen);
+    /* Build our XINFO STREAM variant */
+    *cmd_len = REDIS_CMD_SPPRINTF(cmd, "XINFO", fmt, "STREAM", 6, key, keylen,
+                                  "FULL", 4, "COUNT", 5, count);
+
     return SUCCESS;
 }
 
@@ -3978,6 +4024,9 @@ void redis_setoption_handler(INTERNAL_FUNCTION_PARAMETERS,
 #ifdef HAVE_REDIS_ZSTD
                 || val_long == REDIS_COMPRESSION_ZSTD
 #endif
+#ifdef HAVE_REDIS_LZ4
+                || val_long == REDIS_COMPRESSION_LZ4
+#endif
             ) {
                 redis_sock->compression = val_long;
                 RETURN_TRUE;
@@ -4032,11 +4081,16 @@ void redis_setoption_handler(INTERNAL_FUNCTION_PARAMETERS,
             RETURN_TRUE;
         case REDIS_OPT_SCAN:
             val_long = zval_get_long(val);
-            if (val_long==REDIS_SCAN_NORETRY || val_long==REDIS_SCAN_RETRY) {
-                redis_sock->scan = val_long;
-                RETURN_TRUE;
+            if (val_long == REDIS_SCAN_NORETRY) {
+                redis_sock->scan &= ~REDIS_SCAN_RETRY;
+            } else if (val_long == REDIS_SCAN_NOPREFIX) {
+                redis_sock->scan &= ~REDIS_SCAN_PREFIX;
+            } else if (val_long == REDIS_SCAN_RETRY || val_long == REDIS_SCAN_PREFIX) {
+                redis_sock->scan |= val_long;
+            } else {
+                break;
             }
-            break;
+            RETURN_TRUE;
         case REDIS_OPT_FAILOVER:
             val_long = zval_get_long(val);
             if (val_long == REDIS_FAILOVER_NONE ||

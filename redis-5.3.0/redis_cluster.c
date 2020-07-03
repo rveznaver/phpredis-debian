@@ -96,6 +96,12 @@ ZEND_BEGIN_ARG_INFO_EX(arginfo_scan_cl, 0, 0, 2)
     ZEND_ARG_INFO(0, i_count)
 ZEND_END_ARG_INFO()
 
+ZEND_BEGIN_ARG_INFO_EX(arginfo_acl_cl, 0, 0, 2)
+    ZEND_ARG_INFO(0, key_or_address)
+    ZEND_ARG_INFO(0, subcmd)
+    ZEND_ARG_VARIADIC_INFO(0, args)
+ZEND_END_ARG_INFO()
+
 /* Function table */
 zend_function_entry redis_cluster_functions[] = {
     PHP_ME(RedisCluster, __construct, arginfo_ctor, ZEND_ACC_PUBLIC)
@@ -104,6 +110,7 @@ zend_function_entry redis_cluster_functions[] = {
     PHP_ME(RedisCluster, _redir, arginfo_void, ZEND_ACC_PUBLIC)
     PHP_ME(RedisCluster, _serialize, arginfo_value, ZEND_ACC_PUBLIC)
     PHP_ME(RedisCluster, _unserialize, arginfo_value, ZEND_ACC_PUBLIC)
+    PHP_ME(RedisCluster, acl, arginfo_acl_cl, ZEND_ACC_PUBLIC)
     PHP_ME(RedisCluster, append, arginfo_key_value, ZEND_ACC_PUBLIC)
     PHP_ME(RedisCluster, bgrewriteaof, arginfo_key_or_address, ZEND_ACC_PUBLIC)
     PHP_ME(RedisCluster, bgsave, arginfo_key_or_address, ZEND_ACC_PUBLIC)
@@ -334,71 +341,68 @@ zend_object * create_cluster_context(zend_class_entry *class_type) {
 
 /* Free redisCluster context */
 void free_cluster_context(zend_object *object) {
-    redisCluster *cluster = (redisCluster*)((char*)(object) - XtOffsetOf(redisCluster, std));
+    redisCluster *cluster = PHPREDIS_GET_OBJECT(redisCluster, object);
 
     cluster_free(cluster, 0);
     zend_object_std_dtor(&cluster->std);
 }
 
-/* Validate redis cluster construction arguments */
-static int
-cluster_validate_args(double timeout, double read_timeout, HashTable *seeds) {
-    if (timeout < 0L || timeout > INT_MAX) {
-        CLUSTER_THROW_EXCEPTION("Invalid timeout", 0);
-        return FAILURE;
-    }
-    if (read_timeout < 0L || read_timeout > INT_MAX) {
-        CLUSTER_THROW_EXCEPTION("Invalid read timeout", 0);
-        return FAILURE;
-    }
-    /* Make sure there are some seeds */
-    if (zend_hash_num_elements(seeds) == 0) {
-        CLUSTER_THROW_EXCEPTION("Must pass seeds", 0);
-        return FAILURE;
-    }
-
-    return SUCCESS;
-}
-
+/* Take user provided seeds and return unique and valid ones */
 /* Attempt to connect to a Redis cluster provided seeds and timeout options */
 static void redis_cluster_init(redisCluster *c, HashTable *ht_seeds, double timeout,
-                               double read_timeout, int persistent, char *auth,
-                               size_t auth_len)
+                               double read_timeout, int persistent, zend_string *user,
+                               zend_string *pass)
 {
+    zend_string *hash = NULL, **seeds;
     redisCachedCluster *cc;
+    uint32_t nseeds;
+    char *err;
 
-    cluster_validate_args(timeout, read_timeout, ht_seeds);
-
-    if (auth && auth_len > 0) {
-        c->auth = zend_string_init(auth, auth_len, 0);
+    /* Validate our arguments and get a sanitized seed array */
+    seeds = cluster_validate_args(timeout, read_timeout, ht_seeds, &nseeds, &err);
+    if (seeds == NULL) {
+        CLUSTER_THROW_EXCEPTION(err, 0);
+        return;
     }
+
+    if (user && ZSTR_LEN(user))
+        c->flags->user = zend_string_copy(user);
+    if (pass && ZSTR_LEN(pass))
+        c->flags->pass = zend_string_copy(pass);
 
     c->timeout = timeout;
     c->read_timeout = read_timeout;
     c->persistent = persistent;
+    c->waitms = timeout * 1000L;
 
-    /* Calculate the number of milliseconds we will wait when bouncing around,
-     * (e.g. a node goes down), which is not the same as a standard timeout. */
-    c->waitms = (long)(timeout * 1000);
-
-    /* Attempt to load from cache */
-    if ((cc = cluster_cache_load(ht_seeds))) {
-        cluster_init_cache(c, cc);
-    } else if (cluster_init_seeds(c, ht_seeds) == SUCCESS &&
-               cluster_map_keyspace(c) == SUCCESS)
-    {
-        cluster_cache_store(ht_seeds, c->nodes);
+    /* Attempt to load slots from cache if caching is enabled */
+    if (CLUSTER_CACHING_ENABLED()) {
+        /* Exit early if we can load from cache */
+        hash = cluster_hash_seeds(seeds, nseeds);
+        if ((cc = cluster_cache_load(hash))) {
+            cluster_init_cache(c, cc);
+            goto cleanup;
+        }
     }
+
+    /* Initialize seeds and attempt to map keyspace */
+    cluster_init_seeds(c, seeds, nseeds);
+    if (cluster_map_keyspace(c) == SUCCESS && hash)
+        cluster_cache_store(hash, c->nodes);
+
+cleanup:
+    if (hash) zend_string_release(hash);
+    free_seed_array(seeds, nseeds);
 }
 
 
 /* Attempt to load a named cluster configured in php.ini */
 void redis_cluster_load(redisCluster *c, char *name, int name_len) {
-    zval z_seeds, z_timeout, z_read_timeout, z_persistent, z_auth, *z_value;
-    char *iptr, *auth = NULL;
-    size_t auth_len = 0;
+    zval z_seeds, z_tmp, *z_value;
+    zend_string *user = NULL, *pass = NULL;
     double timeout = 0, read_timeout = 0;
     int persistent = 0;
+    char *iptr;
     HashTable *ht_seeds = NULL;
 
     /* Seeds */
@@ -415,69 +419,43 @@ void redis_cluster_load(redisCluster *c, char *name, int name_len) {
     }
 
     /* Connection timeout */
-    array_init(&z_timeout);
     if ((iptr = INI_STR("redis.clusters.timeout")) != NULL) {
-        sapi_module.treat_data(PARSE_STRING, estrdup(iptr), &z_timeout);
-    }
-    if ((z_value = zend_hash_str_find(Z_ARRVAL(z_timeout), name, name_len)) != NULL) {
-        if (Z_TYPE_P(z_value) == IS_STRING) {
-            timeout = atof(Z_STRVAL_P(z_value));
-        } else if (Z_TYPE_P(z_value) == IS_DOUBLE) {
-            timeout = Z_DVAL_P(z_value);
-        } else if (Z_TYPE_P(z_value) == IS_LONG) {
-            timeout = Z_LVAL_P(z_value);
-        }
+        array_init(&z_tmp);
+        sapi_module.treat_data(PARSE_STRING, estrdup(iptr), &z_tmp);
+        redis_conf_double(Z_ARRVAL(z_tmp), name, name_len, &timeout);
+        zval_dtor(&z_tmp);
     }
 
     /* Read timeout */
-    array_init(&z_read_timeout);
     if ((iptr = INI_STR("redis.clusters.read_timeout")) != NULL) {
-        sapi_module.treat_data(PARSE_STRING, estrdup(iptr), &z_read_timeout);
-    }
-    if ((z_value = zend_hash_str_find(Z_ARRVAL(z_read_timeout), name, name_len)) != NULL) {
-        if (Z_TYPE_P(z_value) == IS_STRING) {
-            read_timeout = atof(Z_STRVAL_P(z_value));
-        } else if (Z_TYPE_P(z_value) == IS_DOUBLE) {
-            read_timeout = Z_DVAL_P(z_value);
-        } else if (Z_TYPE_P(z_value) == IS_LONG) {
-            read_timeout = Z_LVAL_P(z_value);
-        }
+        array_init(&z_tmp);
+        sapi_module.treat_data(PARSE_STRING, estrdup(iptr), &z_tmp);
+        redis_conf_double(Z_ARRVAL(z_tmp), name, name_len, &read_timeout);
+        zval_dtor(&z_tmp);
     }
 
     /* Persistent connections */
-    array_init(&z_persistent);
     if ((iptr = INI_STR("redis.clusters.persistent")) != NULL) {
-        sapi_module.treat_data(PARSE_STRING, estrdup(iptr), &z_persistent);
-    }
-    if ((z_value = zend_hash_str_find(Z_ARRVAL(z_persistent), name, name_len)) != NULL) {
-        if (Z_TYPE_P(z_value) == IS_STRING) {
-            persistent = atoi(Z_STRVAL_P(z_value));
-        } else if (Z_TYPE_P(z_value) == IS_LONG) {
-            persistent = Z_LVAL_P(z_value);
-        }
+        array_init(&z_tmp);
+        sapi_module.treat_data(PARSE_STRING, estrdup(iptr), &z_tmp);
+        redis_conf_bool(Z_ARRVAL(z_tmp), name, name_len, &persistent);
+        zval_dtor(&z_tmp);
     }
 
-    /* Cluster auth */
-    array_init(&z_auth);
-    if ((iptr = INI_STR("redis.clusters.auth")) != NULL) {
-        sapi_module.treat_data(PARSE_STRING, estrdup(iptr), &z_auth);
-    }
-    if ((z_value = zend_hash_str_find(Z_ARRVAL(z_auth), name, name_len)) != NULL &&
-        Z_TYPE_P(z_value) == IS_STRING && Z_STRLEN_P(z_value) > 0
-    ) {
-        auth = Z_STRVAL_P(z_value);
-        auth_len = Z_STRLEN_P(z_value);
+    if ((iptr = INI_STR("redis.clusters.auth"))) {
+        array_init(&z_tmp);
+        sapi_module.treat_data(PARSE_STRING, estrdup(iptr), &z_tmp);
+        redis_conf_auth(Z_ARRVAL(z_tmp), name, name_len, &user, &pass);
+        zval_dtor(&z_tmp);
     }
 
     /* Attempt to create/connect to the cluster */
-    redis_cluster_init(c, ht_seeds, timeout, read_timeout, persistent, auth, auth_len);
+    redis_cluster_init(c, ht_seeds, timeout, read_timeout, persistent, user, pass);
 
-    /* Clean up our arrays */
+    /* Clean up */
     zval_dtor(&z_seeds);
-    zval_dtor(&z_timeout);
-    zval_dtor(&z_read_timeout);
-    zval_dtor(&z_persistent);
-    zval_dtor(&z_auth);
+    if (user) zend_string_release(user);
+    if (pass) zend_string_release(pass);
 }
 
 /*
@@ -486,18 +464,19 @@ void redis_cluster_load(redisCluster *c, char *name, int name_len) {
 
 /* Create a RedisCluster Object */
 PHP_METHOD(RedisCluster, __construct) {
-    zval *object, *z_seeds = NULL;
-    char *name, *auth = NULL;
-    size_t name_len, auth_len = 0;
+    zval *object, *z_seeds = NULL, *z_auth = NULL;
+    zend_string *user = NULL, *pass = NULL;
     double timeout = 0.0, read_timeout = 0.0;
+    size_t name_len;
     zend_bool persistent = 0;
     redisCluster *context = GET_CONTEXT();
+    char *name;
 
     // Parse arguments
     if (zend_parse_method_parameters(ZEND_NUM_ARGS(), getThis(),
-                                    "Os!|addbs", &object, redis_cluster_ce, &name,
+                                    "Os!|addbz", &object, redis_cluster_ce, &name,
                                     &name_len, &z_seeds, &timeout, &read_timeout,
-                                    &persistent, &auth, &auth_len) == FAILURE)
+                                    &persistent, &z_auth) == FAILURE)
     {
         RETURN_FALSE;
     }
@@ -507,14 +486,19 @@ PHP_METHOD(RedisCluster, __construct) {
         CLUSTER_THROW_EXCEPTION("You must specify a name or pass seeds!", 0);
     }
 
-    /* If we've been passed only one argument, the user is attempting to connect
-     * to a named cluster, stored in php.ini, otherwise we'll need manual seeds */
-    if (ZEND_NUM_ARGS() > 1) {
-        redis_cluster_init(context, Z_ARRVAL_P(z_seeds), timeout, read_timeout,
-            persistent, auth, auth_len);
-    } else {
+    /* If we've got a string try to load from INI */
+    if (ZEND_NUM_ARGS() < 2) {
         redis_cluster_load(context, name, name_len);
+        return;
     }
+
+    /* The normal case, loading from arguments */
+    redis_extract_auth_info(z_auth, &user, &pass);
+    redis_cluster_init(context, Z_ARRVAL_P(z_seeds), timeout, read_timeout,
+                       persistent, user, pass);
+
+    if (user) zend_string_release(user);
+    if (pass) zend_string_release(pass);
 }
 
 /*
@@ -556,11 +540,7 @@ distcmd_resp_handler(INTERNAL_FUNCTION_PARAMETERS, redisCluster *c, short slot,
     ctx->last    = last;
 
     // Attempt to send the command
-    if (cluster_send_command(c,slot,mc->cmd.c,mc->cmd.len) < 0 ||
-       c->err != NULL)
-    {
-        cluster_multi_free(mc);
-        zval_dtor(z_ret);
+    if (cluster_send_command(c,slot,mc->cmd.c,mc->cmd.len) < 0 || c->err != NULL) {
         efree(ctx);
         return -1;
     }
@@ -865,6 +845,7 @@ static int cluster_mset_cmd(INTERNAL_FUNCTION_PARAMETERS, char *kw, int kw_len,
             if (distcmd_resp_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU, c,
                                     slot, &mc, z_ret, i == argc, cb) < 0)
             {
+                cluster_multi_free(&mc);
                 return -1;
             }
         }
@@ -890,6 +871,7 @@ static int cluster_mset_cmd(INTERNAL_FUNCTION_PARAMETERS, char *kw, int kw_len,
         if (distcmd_resp_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU, c, slot, &mc,
                                 z_ret, 1, cb) < 0)
         {
+            cluster_multi_free(&mc);
             return -1;
         }
     }
@@ -1953,36 +1935,37 @@ PHP_METHOD(RedisCluster, clearlasterror) {
 
 /* {{{ proto long RedisCluster::getOption(long option */
 PHP_METHOD(RedisCluster, getoption) {
-    redis_getoption_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU,
-        GET_CONTEXT()->flags, GET_CONTEXT());
+    redisCluster *c = GET_CONTEXT();
+    redis_getoption_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU, c->flags, c);
 }
 /* }}} */
 
 /* {{{ proto bool RedisCluster::setOption(long option, mixed value) */
 PHP_METHOD(RedisCluster, setoption) {
-    redis_setoption_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU,
-        GET_CONTEXT()->flags, GET_CONTEXT());
+    redisCluster *c = GET_CONTEXT();
+    redis_setoption_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU, c->flags, c);
 }
 /* }}} */
 
 /* {{{ proto string RedisCluster::_prefix(string key) */
 PHP_METHOD(RedisCluster, _prefix) {
-    redis_prefix_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU,
-        GET_CONTEXT()->flags);
+    redisCluster *c = GET_CONTEXT();
+    redis_prefix_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU, c->flags);
 }
 /* }}} */
 
 /* {{{ proto string RedisCluster::_serialize(mixed val) */
 PHP_METHOD(RedisCluster, _serialize) {
-    redis_serialize_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU,
-        GET_CONTEXT()->flags);
+    redisCluster *c = GET_CONTEXT();
+    redis_serialize_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU, c->flags);
 }
 /* }}} */
 
 /* {{{ proto mixed RedisCluster::_unserialize(string val) */
 PHP_METHOD(RedisCluster, _unserialize) {
+    redisCluster *c = GET_CONTEXT();
     redis_unserialize_handler(INTERNAL_FUNCTION_PARAM_PASSTHRU,
-        GET_CONTEXT()->flags, redis_cluster_exception_ce);
+        c->flags, redis_cluster_exception_ce);
 }
 /* }}} */
 
@@ -2244,7 +2227,7 @@ cluster_cmd_get_slot(redisCluster *c, zval *z_arg)
 
         /* Inform the caller if they've passed bad data */
         if (slot < 0) {
-            php_error_docref(0, E_WARNING, "Unknown node %s:%ld",
+            php_error_docref(0, E_WARNING, "Unknown node %s:" ZEND_LONG_FMT,
                 Z_STRVAL_P(z_host), Z_LVAL_P(z_port));
         }
     } else {
@@ -2410,7 +2393,7 @@ static void cluster_kscan_cmd(INTERNAL_FUNCTION_PARAMETERS,
 {
     redisCluster *c = GET_CONTEXT();
     char *cmd, *pat = NULL, *key = NULL;
-    size_t key_len = 0, pat_len = 0;
+    size_t key_len = 0, pat_len = 0, pat_free = 0;
     int cmd_len, key_free = 0;
     short slot;
     zval *z_it;
@@ -2448,6 +2431,10 @@ static void cluster_kscan_cmd(INTERNAL_FUNCTION_PARAMETERS,
     // Apply any key prefix we have, get the slot
     key_free = redis_key_prefix(c->flags, &key, &key_len);
     slot = cluster_hash_key(key, key_len);
+
+    if (c->flags->scan & REDIS_SCAN_PREFIX) {
+        pat_free = redis_key_prefix(c->flags, &pat, &pat_len);
+    }
 
     // If SCAN_RETRY is set, loop until we get a zero iterator or until
     // we get non-zero elements.  Otherwise we just send the command once.
@@ -2487,13 +2474,100 @@ static void cluster_kscan_cmd(INTERNAL_FUNCTION_PARAMETERS,
 
         // Free our command
         efree(cmd);
-    } while (c->flags->scan == REDIS_SCAN_RETRY && it != 0 && num_ele == 0);
+    } while (c->flags->scan & REDIS_SCAN_RETRY && it != 0 && num_ele == 0);
+
+    // Free our pattern
+    if (pat_free) efree(pat);
 
     // Free our key
     if (key_free) efree(key);
 
     // Update iterator reference
     Z_LVAL_P(z_it) = it;
+}
+
+static int redis_acl_op_readonly(zend_string *op) {
+    /* Only return read-only for operations we know to be */
+    if (ZSTR_STRICMP_STATIC(op, "LIST") ||
+        ZSTR_STRICMP_STATIC(op, "USERS") ||
+        ZSTR_STRICMP_STATIC(op, "GETUSER") ||
+        ZSTR_STRICMP_STATIC(op, "CAT") ||
+        ZSTR_STRICMP_STATIC(op, "GENPASS") ||
+        ZSTR_STRICMP_STATIC(op, "WHOAMI") ||
+        ZSTR_STRICMP_STATIC(op, "LOG")) return 1;
+
+    return 0;
+}
+
+PHP_METHOD(RedisCluster, acl) {
+    redisCluster *c = GET_CONTEXT();
+    smart_string cmdstr = {0};
+    int argc = ZEND_NUM_ARGS(), i, readonly;
+    cluster_cb cb;
+    zend_string *zs;
+    zval *zargs;
+    void *ctx = NULL;
+    short slot;
+
+    /* ACL in cluster needs a slot argument, and then at least the op */
+    if (argc < 2) {
+        WRONG_PARAM_COUNT;
+        RETURN_FALSE;
+    }
+
+    /* Grab all our arguments and determine the command slot */
+    zargs = emalloc(argc * sizeof(*zargs));
+    if (zend_get_parameters_array(ht, argc, zargs) == FAILURE ||
+        (slot = cluster_cmd_get_slot(c, &zargs[0]) < 0))
+    {
+        efree(zargs);
+        RETURN_FALSE;
+    }
+
+    REDIS_CMD_INIT_SSTR_STATIC(&cmdstr, argc - 1, "ACL");
+
+    /* Read the op, determin if it's readonly, and add it */
+    zs = zval_get_string(&zargs[1]);
+    readonly = redis_acl_op_readonly(zs);
+    redis_cmd_append_sstr_zstr(&cmdstr, zs);
+
+    /* We have specialized handlers for GETUSER and LOG, whereas every
+     * other ACL command can be handled generically */
+    if (zend_string_equals_literal_ci(zs, "GETUSER")) {
+        cb = cluster_acl_getuser_resp;
+    } else if (zend_string_equals_literal_ci(zs, "LOG")) {
+        cb = cluster_acl_log_resp;
+    } else {
+        cb = cluster_variant_resp;
+    }
+
+    zend_string_release(zs);
+
+    /* Process remaining args */
+    for (i = 2; i < argc; i++) {
+        zs = zval_get_string(&zargs[i]);
+        redis_cmd_append_sstr_zstr(&cmdstr, zs);
+        zend_string_release(zs);
+    }
+
+    /* Can we use replicas? */
+    c->readonly = readonly && CLUSTER_IS_ATOMIC(c);
+
+    /* Kick off our command */
+    if (cluster_send_slot(c, slot, cmdstr.c, cmdstr.len, TYPE_EOF) < 0) {
+        CLUSTER_THROW_EXCEPTION("Unabler to send ACL command", 0);
+        efree(zargs);
+        RETURN_FALSE;
+    }
+
+    if (CLUSTER_IS_ATOMIC(c)) {
+        cb(INTERNAL_FUNCTION_PARAM_PASSTHRU, c, NULL);
+    } else {
+        CLUSTER_ENQUEUE_RESPONSE(c, slot, cb, ctx);
+    }
+
+    efree(cmdstr.c);
+    efree(zargs);
 }
 
 /* {{{ proto RedisCluster::scan(string master, long it [, string pat, long cnt]) */
@@ -2504,7 +2578,7 @@ PHP_METHOD(RedisCluster, scan) {
     int cmd_len;
     short slot;
     zval *z_it, *z_node;
-    long it, num_ele;
+    long it, num_ele, pat_free = 0;
     zend_long count = 0;
 
     /* Treat as read-only */
@@ -2531,6 +2605,10 @@ PHP_METHOD(RedisCluster, scan) {
         it = Z_LVAL_P(z_it);
     } else {
         RETURN_FALSE;
+    }
+
+    if (c->flags->scan & REDIS_SCAN_PREFIX) {
+        pat_free = redis_key_prefix(c->flags, &pat, &pat_len);
     }
 
     /* With SCAN_RETRY on, loop until we get some keys, otherwise just return
@@ -2569,7 +2647,9 @@ PHP_METHOD(RedisCluster, scan) {
         efree(cmd);
 
         num_ele = zend_hash_num_elements(Z_ARRVAL_P(return_value));
-    } while (c->flags->scan == REDIS_SCAN_RETRY && it != 0 && num_ele == 0);
+    } while (c->flags->scan & REDIS_SCAN_RETRY && it != 0 && num_ele == 0);
+
+    if (pat_free) efree(pat);
 
     Z_LVAL_P(z_it) = it;
 }

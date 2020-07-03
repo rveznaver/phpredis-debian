@@ -4,9 +4,6 @@ require_once(dirname($_SERVER['PHP_SELF'])."/TestSuite.php");
 
 class Redis_Test extends TestSuite
 {
-    const PORT = 6379;
-    const AUTH = NULL; //replace with a string to use Redis authentication
-
     /* City lat/long */
     protected $cities = [
         'Chico'         => [-121.837478, 39.728494],
@@ -47,20 +44,72 @@ class Redis_Test extends TestSuite
     }
 
     protected function minVersionCheck($version) {
-        return version_compare($this->version, $version, "ge");
+        return version_compare($this->version, $version) >= 0;
     }
 
     protected function mstime() {
         return round(microtime(true)*1000);
     }
 
+    protected function getAuthParts(&$user, &$pass) {
+        $user = $pass = NULL;
+
+        $auth = $this->getAuth();
+        if ( ! $auth)
+            return;
+
+        if (is_array($auth)) {
+            if (count($auth) > 1) {
+                list($user, $pass) = $auth;
+            } else {
+                $pass = $auth[0];
+            }
+        } else {
+            $pass = $auth;
+        }
+    }
+
+    protected function getAuthFragment() {
+        static $_authidx = 0;
+        $_authidx++;
+
+        $this->getAuthParts($user, $pass);
+
+        if ($user && $pass) {
+            if ($_authidx % 2 == 0)
+                return "auth[user]=$user&auth[pass]=$pass";
+            else
+                return "auth[]=$user&auth[]=$pass";
+        } else if ($pass) {
+            if ($_authidx % 3 == 0)
+                return "auth[pass]=$pass";
+            if ($_authidx % 2 == 0)
+                return "auth[]=$pass";
+            else
+                return "auth=$pass";
+        } else {
+            return NULL;
+        }
+    }
+
+    protected function getFullHostPath()
+    {
+        $fullHostPath = parent::getFullHostPath();
+        $authFragment = $this->getAuthFragment();
+
+        if (isset($fullHostPath) && $authFragment) {
+            $fullHostPath .= "?$authFragment";
+        }
+        return $fullHostPath;
+    }
+
     protected function newInstance() {
         $r = new Redis();
 
-        $r->connect($this->getHost(), self::PORT);
+        $r->connect($this->getHost(), $this->getPort());
 
-        if(self::AUTH) {
-            $this->assertTrue($r->auth(self::AUTH));
+        if($this->getAuth()) {
+            $this->assertTrue($r->auth($this->getAuth()));
         }
         return $r;
     }
@@ -86,7 +135,7 @@ class Redis_Test extends TestSuite
     public function testMinimumVersion()
     {
         // Minimum server version required for tests
-        $this->assertTrue(version_compare($this->version, "2.4.0", "ge"));
+        $this->assertTrue(version_compare($this->version, "2.4.0") >= 0);
     }
 
     public function testPing() {
@@ -119,7 +168,7 @@ class Redis_Test extends TestSuite
     // can't be sure what's going on in the instance, but we can do some things.
     public function testPubSub() {
         // Only available since 2.8.0
-        if(version_compare($this->version, "2.8.0", "lt")) {
+        if (version_compare($this->version, "2.8.0") < 0) {
             $this->markTestSkipped();
             return;
         }
@@ -199,7 +248,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testBitPos() {
-        if(version_compare($this->version, "2.8.7", "lt")) {
+        if (version_compare($this->version, "2.8.7") < 0) {
             $this->MarkTestSkipped();
             return;
         }
@@ -311,7 +360,7 @@ class Redis_Test extends TestSuite
     /* Extended SET options for Redis >= 2.6.12 */
     public function testExtendedSet() {
         // Skip the test if we don't have a new enough version of Redis
-        if(version_compare($this->version, '2.6.12', 'lt')) {
+        if (version_compare($this->version, '2.6.12') < 0) {
             $this->markTestSkipped();
             return;
         }
@@ -369,6 +418,20 @@ class Redis_Test extends TestSuite
         $this->redis->set('foo','bar', NULL);
         $this->assertEquals($this->redis->get('foo'), 'bar');
         $this->assertTrue($this->redis->ttl('foo')<0);
+
+        if (version_compare($this->version, "6.0.0") < 0)
+            return;
+
+        /* KEEPTTL works by itself */
+        $this->redis->set('foo', 'bar', ['EX' => 100]);
+        $this->redis->set('foo', 'bar', ['KEEPTTL']);
+        $this->assertTrue($this->redis->ttl('foo') > -1);
+
+        /* Works with other options */
+        $this->redis->set('foo', 'bar', ['XX', 'KEEPTTL']);
+        $this->assertTrue($this->redis->ttl('foo') > -1);
+        $this->redis->set('foo', 'bar', ['XX']);
+        $this->assertTrue($this->redis->ttl('foo') == -1);
     }
 
     public function testGetSet() {
@@ -556,7 +619,7 @@ class Redis_Test extends TestSuite
     public function testIncrByFloat()
     {
         // incrbyfloat is new in 2.6.0
-        if (version_compare($this->version, "2.5.0", "lt")) {
+        if (version_compare($this->version, "2.5.0") < 0) {
             $this->markTestSkipped();
         }
 
@@ -695,7 +758,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testUnlink() {
-        if (version_compare($this->version, "4.0.0", "lt")) {
+        if (version_compare($this->version, "4.0.0") < 0) {
             $this->markTestSkipped();
             return;
         }
@@ -1031,7 +1094,7 @@ class Redis_Test extends TestSuite
         }
 
         // SORT list → [ghi, def, abc]
-        if (version_compare($this->version, "2.5.0", "lt")) {
+        if (version_compare($this->version, "2.5.0") < 0) {
             $this->assertEquals(array_reverse($list), $this->redis->sort('list'));
             $this->assertEquals(array_reverse($list), $this->redis->sort('list', ['sort' => 'asc']));
         } else {
@@ -1072,7 +1135,7 @@ class Redis_Test extends TestSuite
     }
 
     // SORT list → [ghi, abc, def]
-    if (version_compare($this->version, "2.5.0", "lt")) {
+    if (version_compare($this->version, "2.5.0") < 0) {
         $this->assertEquals(array_reverse($list), $this->redis->sort('list', ['sort' => 'desc']));
     } else {
         // TODO rewrite, from 2.6.0 release notes:
@@ -1803,7 +1866,7 @@ class Redis_Test extends TestSuite
         $this->assertEquals($this->redis->ttl('x'), -1);
 
         // A key that doesn't exist (> 2.8 will return -2)
-        if(version_compare($this->version, "2.8.0", "gte")) {
+        if(version_compare($this->version, "2.8.0") >= 0) {
             $this->redis->del('x');
             $this->assertEquals($this->redis->ttl('x'), -2);
         }
@@ -1857,7 +1920,7 @@ class Redis_Test extends TestSuite
 
     public function testWait() {
         // Closest we can check based on redis commmit history
-        if(version_compare($this->version, '2.9.11', 'lt')) {
+        if(version_compare($this->version, '2.9.11') < 0) {
             $this->markTestSkipped();
             return;
         }
@@ -1906,7 +1969,7 @@ class Redis_Test extends TestSuite
                 "total_commands_processed",
                 "role"
             ];
-            if (version_compare($this->version, "2.5.0", "lt")) {
+            if (version_compare($this->version, "2.5.0") < 0) {
                 array_push($keys,
                     "changes_since_last_save",
                     "bgsave_in_progress",
@@ -1929,7 +1992,7 @@ class Redis_Test extends TestSuite
     public function testInfoCommandStats() {
 
     // INFO COMMANDSTATS is new in 2.6.0
-    if (version_compare($this->version, "2.5.0", "lt")) {
+    if (version_compare($this->version, "2.5.0") < 0) {
         $this->markTestSkipped();
     }
 
@@ -1949,7 +2012,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testSwapDB() {
-        if (version_compare($this->version, "4.0.0", "lt")) {
+        if (version_compare($this->version, "4.0.0") < 0) {
             $this->markTestSkipped();
         }
 
@@ -2063,7 +2126,7 @@ class Redis_Test extends TestSuite
         $this->assertTrue(1 === $this->redis->zAdd('key', 0, 'val0'));
         $this->assertTrue(1 === $this->redis->zAdd('key', 2, 'val2'));
         $this->assertTrue(2 === $this->redis->zAdd('key', 4, 'val4', 5, 'val5')); // multiple parameters
-        if (version_compare($this->version, "3.0.2", "lt")) {
+        if (version_compare($this->version, "3.0.2") < 0) {
             $this->assertTrue(1 === $this->redis->zAdd('key', 1, 'val1'));
             $this->assertTrue(1 === $this->redis->zAdd('key', 3, 'val3'));
         } else {
@@ -2357,7 +2420,7 @@ class Redis_Test extends TestSuite
 
     public function testZRangeByLex() {
         /* ZRANGEBYLEX available on versions >= 2.8.9 */
-        if(version_compare($this->version, "2.8.9", "lt")) {
+        if(version_compare($this->version, "2.8.9") < 0) {
             $this->MarkTestSkipped();
             return;
         }
@@ -2376,7 +2439,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testZLexCount() {
-        if (version_compare($this->version, "2.8.9", "lt")) {
+        if (version_compare($this->version, "2.8.9") < 0) {
             $this->MarkTestSkipped();
             return;
         }
@@ -2406,7 +2469,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testZRemRangeByLex() {
-        if (version_compare($this->version, "2.8.9", "lt")) {
+        if (version_compare($this->version, "2.8.9") < 0) {
             $this->MarkTestSkipped();
             return;
         }
@@ -2425,7 +2488,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testBZPop() {
-        if (version_compare($this->version, "5.0.0", "lt")) {
+        if (version_compare($this->version, "5.0.0") < 0) {
             $this->MarkTestSkipped();
             return;
         }
@@ -2447,7 +2510,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testZPop() {
-        if (version_compare($this->version, "5.0.0", "lt")) {
+        if (version_compare($this->version, "5.0.0") < 0) {
             $this->MarkTestSkipped();
             return;
         }
@@ -2536,7 +2599,7 @@ class Redis_Test extends TestSuite
         $this->redis->hSet('h', 'y', 'not-a-number');
         $this->assertTrue(FALSE === $this->redis->hIncrBy('h', 'y', 1));
 
-        if (version_compare($this->version, "2.5.0", "ge")) {
+        if (version_compare($this->version, "2.5.0") >= 0) {
             // hIncrByFloat
             $this->redis->del('h');
             $this->assertTrue(1.5 === $this->redis->hIncrByFloat('h','x', 1.5));
@@ -2592,7 +2655,7 @@ class Redis_Test extends TestSuite
         $this->assertTrue('' === $h1['t']);
 
         // hstrlen
-        if (version_compare($this->version, '3.2.0', 'ge')) {
+        if (version_compare($this->version, '3.2.0') >= 0) {
             $this->redis->del('h');
             $this->assertTrue(0 === $this->redis->hStrLen('h', 'x')); // key doesn't exist
             $this->redis->hSet('h', 'foo', 'bar');
@@ -2623,7 +2686,7 @@ class Redis_Test extends TestSuite
     public function testObject() {
         /* Version 3.0.0 (represented as >= 2.9.0 in redis info)  and moving
          * forward uses "embstr" instead of "raw" for small string values */
-        if (version_compare($this->version, "2.9.0", "lt")) {
+        if (version_compare($this->version, "2.9.0") < 0) {
             $str_small_encoding = "raw";
         } else {
             $str_small_encoding = "embstr";
@@ -4497,6 +4560,16 @@ class Redis_Test extends TestSuite
         $this->checkCompression(Redis::COMPRESSION_ZSTD, 9);
     }
 
+
+    public function testCompressionLZ4()
+    {
+        if (!defined('Redis::COMPRESSION_LZ4')) {
+            $this->markTestSkipped();
+        }
+        $this->checkCompression(Redis::COMPRESSION_LZ4, 0);
+        $this->checkCompression(Redis::COMPRESSION_LZ4, 9);
+    }
+
     private function checkCompression($mode, $level)
     {
         $this->assertTrue($this->redis->setOption(Redis::OPT_COMPRESSION, $mode) === TRUE);  // set ok
@@ -4508,11 +4581,23 @@ class Redis_Test extends TestSuite
         $val = 'xxxxxxxxxx';
         $this->redis->set('key', $val);
         $this->assertEquals($val, $this->redis->get('key'));
+
+        /* Empty data */
+        $this->redis->set('key', '');
+        $this->assertEquals('', $this->redis->get('key'));
+
+        /* Iterate through class sizes */
+        for ($i = 1; $i <= 65536; $i *= 2) {
+            foreach ([str_repeat('A', $i), random_bytes($i)] as $val) {
+                $this->redis->set('key', $val);
+                $this->assertEquals($val, $this->redis->get('key'));
+            }
+        }
     }
 
     public function testDumpRestore() {
 
-        if (version_compare($this->version, "2.5.0", "lt")) {
+        if (version_compare($this->version, "2.5.0") < 0) {
             $this->markTestSkipped();
         }
 
@@ -4581,7 +4666,7 @@ class Redis_Test extends TestSuite
 
     public function testScript() {
 
-        if (version_compare($this->version, "2.5.0", "lt")) {
+        if (version_compare($this->version, "2.5.0") < 0) {
             $this->markTestSkipped();
         }
 
@@ -4613,7 +4698,7 @@ class Redis_Test extends TestSuite
 
     public function testEval() {
 
-        if (version_compare($this->version, "2.5.0", "lt")) {
+        if (version_compare($this->version, "2.5.0") < 0) {
             $this->markTestSkipped();
         }
 
@@ -4733,7 +4818,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testEvalSHA() {
-        if (version_compare($this->version, "2.5.0", "lt")) {
+        if (version_compare($this->version, "2.5.0") < 0) {
             $this->markTestSkipped();
         }
 
@@ -4893,7 +4978,7 @@ class Redis_Test extends TestSuite
 
     public function testTime() {
 
-        if (version_compare($this->version, "2.5.0", "lt")) {
+        if (version_compare($this->version, "2.5.0") < 0) {
             $this->markTestSkipped();
         }
 
@@ -4914,8 +4999,8 @@ class Redis_Test extends TestSuite
     public function testIntrospection() {
         // Simple introspection tests
         $this->assertTrue($this->redis->getHost() === $this->getHost());
-        $this->assertTrue($this->redis->getPort() === self::PORT);
-        $this->assertTrue($this->redis->getAuth() === self::AUTH);
+        $this->assertTrue($this->redis->getPort() === $this->getPort());
+        $this->assertTrue($this->redis->getAuth() === $this->getAuth());
     }
 
     /**
@@ -4935,7 +5020,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testScan() {
-        if(version_compare($this->version, "2.8.0", "lt")) {
+        if(version_compare($this->version, "2.8.0") < 0) {
             $this->markTestSkipped();
             return;
         }
@@ -5000,11 +5085,45 @@ class Redis_Test extends TestSuite
                 }
             }
         }
+    }
 
+    public function testScanPrefix() {
+        $keyid = uniqid();
+
+        /* Set some keys with different prefixes */
+        $arr_prefixes = ['prefix-a:', 'prefix-b:'];
+        foreach ($arr_prefixes as $str_prefix) {
+            $this->redis->setOption(Redis::OPT_PREFIX, $str_prefix);
+            $this->redis->set("$keyid", "LOLWUT");
+            $arr_all_keys["${str_prefix}${keyid}"] = true;
+        }
+
+        $this->redis->setOption(Redis::OPT_SCAN, Redis::SCAN_RETRY);
+        $this->redis->setOption(Redis::OPT_SCAN, Redis::SCAN_PREFIX);
+
+        foreach ($arr_prefixes as $str_prefix) {
+            $this->redis->setOption(Redis::OPT_PREFIX, $str_prefix);
+            $it = NULL;
+            $arr_keys = $this->redis->scan($it, "*$keyid*");
+            $this->assertEquals($arr_keys, ["${str_prefix}${keyid}"]);
+        }
+
+        /* Unset the prefix option */
+        $this->redis->setOption(Redis::OPT_SCAN, Redis::SCAN_NOPREFIX);
+
+        $it = NULL;
+        while ($arr_keys = $this->redis->scan($it, "*$keyid*")) {
+            foreach ($arr_keys as $str_key) {
+                unset($arr_all_keys[$str_key]);
+            }
+        }
+
+        /* Should have touched every key */
+        $this->assertTrue(count($arr_all_keys) == 0);
     }
 
     public function testHScan() {
-        if(version_compare($this->version, "2.8.0", "lt")) {
+        if (version_compare($this->version, "2.8.0") < 0) {
             $this->markTestSkipped();
             return;
         }
@@ -5044,7 +5163,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testSScan() {
-        if(version_compare($this->version, "2.8.0", "lt")) {
+        if (version_compare($this->version, "2.8.0") < 0) {
             $this->markTestSkipped();
             return;
         }
@@ -5076,7 +5195,7 @@ class Redis_Test extends TestSuite
     }
 
     public function testZScan() {
-        if(version_compare($this->version, "2.8.0", "lt")) {
+        if (version_compare($this->version, "2.8.0") < 0) {
             $this->markTestSkipped();
             return;
         }
@@ -5159,7 +5278,7 @@ class Redis_Test extends TestSuite
 
     public function testPFCommands() {
         // Isn't available until 2.8.9
-        if(version_compare($this->version, "2.8.9", "lt")) {
+        if (version_compare($this->version, "2.8.9") < 0) {
             $this->markTestSkipped();
             return;
         }
@@ -5357,7 +5476,6 @@ class Redis_Test extends TestSuite
                             $ret2 = $this->redis->$cmd('{gk}', $city, 500, 'mi', $realopts);
                         }
 
-                        if ($ret1 != $ret2) die();
                         $this->assertEquals($ret1, $ret2);
                     }
                 }
@@ -5919,6 +6037,125 @@ class Redis_Test extends TestSuite
             $this->assertTrue(array_key_exists($key, $info));
             $this->assertTrue(is_array($info[$key]));
         }
+
+        /* XINFO STREAM FULL [COUNT N] Requires >= 6.0.0 */
+        if (!$this->minVersionCheck("6.0"))
+            return;
+
+        /* Add some items to the stream so we can test COUNT */
+        for ($i = 0; $i < 5; $i++) {
+            $this->redis->xAdd($stream, '*', ['foo' => 'bar']);
+        }
+
+        $info = $this->redis->xInfo('STREAM', $stream, 'full');
+        $this->assertTrue(isset($info['groups']));
+
+        for ($count = 1; $count < 5; $count++) {
+            $info = $this->redis->xInfo('STREAM', $stream, 'full', $count);
+            $n = isset($info['entries']) ? count($info['entries']) : 0;
+            $this->assertEquals($n, $count);
+        }
+
+        /* Count <= 0 should be ignored */
+        foreach ([-1, 0] as $count) {
+            $info = $this->redis->xInfo('STREAM', $stream, 'full', 0);
+            $n = isset($info['entries']) ? count($info['entries']) : 0;
+            $this->assertEquals($n, $this->redis->xLen($stream));
+        }
+    }
+
+    public function testInvalidAuthArgs() {
+        $obj_new = $this->newInstance();
+
+        $arr_args = [
+            [],
+            [NULL, NULL],
+            ['foo', 'bar', 'baz'],
+            ['a','b','c','d'],
+            ['a','b','c'],
+            [['a','b'], 'a'],
+            [['a','b','c']],
+            [[NULL, 'pass']],
+            [[NULL, NULL]],
+        ];
+
+        foreach ($arr_args as $arr_arg) {
+            try {
+                @call_user_func_array([$obj_new, 'auth'], $arr_arg);
+            } catch (Exception $ex) {
+                unset($ex); /* Suppress intellisense warning */
+            }
+        }
+    }
+
+    public function testAcl() {
+        if ( ! $this->minVersionCheck("6.0"))
+            return $this->markTestSkipped();
+
+        /* ACL USERS/SETUSER */
+        $this->assertTrue(in_array('default', $this->redis->acl('USERS')));
+        $this->assertTrue($this->redis->acl('SETUSER', 'admin', 'on', '>admin', '+@all'));
+        $this->assertTrue($this->redis->acl('SETUSER', 'noperm', 'on', '>noperm', '-@all'));
+        $this->assertInArray('default', $this->redis->acl('USERS'));
+
+        /* Verify ACL GETUSER has the correct hash and is in 'nice' format */
+        $arr_admin = $this->redis->acl('GETUSER', 'admin');
+        $this->assertInArray(hash('sha256', 'admin'), $arr_admin['passwords']);
+
+        /* Now nuke our 'admin' user and make sure it went away */
+        $this->assertTrue($this->redis->acl('DELUSER', 'admin'));
+        $this->assertTrue(!in_array('admin', $this->redis->acl('USERS')));
+
+        /* Try to log in with a bad username/password */
+        $this->assertThrowsMatch($this->redis,
+            function($o) { $o->auth(['1337haxx00r', 'lolwut']); }, '/^WRONGPASS.*$/');
+
+        /* We attempted a bad login.  We should have an ACL log entry */
+        $arr_log = $this->redis->acl('log');
+        if (! $arr_log || !is_array($arr_log)) {
+            $this->assertTrue(false);
+            return;
+        }
+
+        /* Make sure our ACL LOG entries are nice for the user */
+        $arr_entry = array_shift($arr_log);
+        $this->assertArrayKey($arr_entry, 'age-seconds', 'is_numeric');
+        $this->assertArrayKey($arr_entry, 'count', 'is_int');
+
+        /* ACL CAT */
+        $cats = $this->redis->acl('CAT');
+        foreach (['read', 'write', 'slow'] as $cat) {
+            $this->assertInArray($cat, $cats);
+        }
+
+        /* ACL CAT <string> */
+        $cats = $this->redis->acl('CAT', 'string');
+        foreach (['get', 'set', 'setnx'] as $cat) {
+            $this->assertInArray($cat, $cats);
+        }
+
+        /* ctype_xdigit even if PHP doesn't have it */
+        $ctype_xdigit = function($v) {
+            if (function_exists('ctype_xdigit')) {
+                return ctype_xdigit($v);
+            } else {
+                return strspn(strtoupper($v), '0123456789ABCDEF') == strlen($v);
+            }
+        };
+
+        /* ACL GENPASS/ACL GENPASS <bits> */
+        $this->assertValidate($this->redis->acl('GENPASS'), $ctype_xdigit);
+        $this->assertValidate($this->redis->acl('GENPASS', 1024), $ctype_xdigit);
+
+        /* ACL WHOAMI */
+        $this->assertValidate($this->redis->acl('WHOAMI'), 'strlen');
+
+        /* Finally make sure AUTH errors throw an exception */
+        $r2 = $this->newInstance(true);
+
+        /* Test NOPERM exception */
+        $this->assertTrue($r2->auth(['noperm', 'noperm']));
+        $this->assertThrowsMatch($r2, function($r) { $r->set('foo', 'bar'); }, '/^NOPERM.*$/');
     }
 
     /* If we detect a unix socket make sure we can connect to it in a variety of ways */
@@ -5943,7 +6180,9 @@ class Redis_Test extends TestSuite
                 } else {
                     @$obj_r->connect($arr_args[0]);
                 }
-
+                if ($this->getAuth()) {
+                    $this->assertTrue($obj_r->auth($this->getAuth()));
+                }
                 $this->assertTrue($obj_r->ping());
             }
         } catch (Exception $ex) {
@@ -5970,6 +6209,9 @@ class Redis_Test extends TestSuite
             $obj_r = new Redis();
             try {
                 @$obj_r->connect('localhost', $port);
+                if ($this->getAuth()) {
+                    $this->assertTrue($obj_r->auth($this->getAuth()));
+                }
                 $this->assertTrue($obj_r->ping());
             } catch(Exception $ex) {
                 $this->assertTrue(false);
@@ -6155,7 +6397,10 @@ class Redis_Test extends TestSuite
 
         for($i = 0; $i < 5; $i++) {
             $this->redis->connect($host, $port);
-            $this->assertEquals(true, $this->redis->ping());
+            if ($this->getAuth()) {
+                $this->assertTrue($this->redis->auth($this->getAuth()));
+            }
+            $this->assertTrue($this->redis->ping());
         }
     }
 
@@ -6169,6 +6414,21 @@ class Redis_Test extends TestSuite
             $redis->connect($host, 6379, 0.01);
         }  catch (Exception $e) {
             $this->assertTrue(strpos($e, "timed out") !== false);
+        }
+    }
+
+    public function testTlsConnect()
+    {
+        if (($fp = @fsockopen($this->getHost(), 6378)) == NULL)
+            return $this->markTestSkipped();
+
+        fclose($fp);
+
+        foreach (['localhost' => true, '127.0.0.1' => false] as $host => $verify) {
+            $redis = new Redis();
+            $this->assertTrue($redis->connect('tls://' . $host, 6378, 0, null, 0, 0, [
+                'stream' => ['verify_peer_name' => $verify, 'verify_peer' => false]
+            ]));
         }
     }
 
@@ -6423,21 +6683,26 @@ class Redis_Test extends TestSuite
                 $cmd .= $test_args;
             } else {
                 /* Only append specific extension directives if PHP hasn't been compiled with what we need statically */
-                $result   = shell_exec("$cmd --no-php-ini -m");
-                $redis    = strpos($result, 'redis') !== false;
-                $igbinary = strpos($result, 'igbinary') !== false;
-                $msgpack  = strpos($result, 'msgpack') !== false;
+                $modules   = shell_exec("$cmd --no-php-ini -m");
 
-                if (!$redis || !$igbinary || !$msgpack) {
+                /* Determine if we need to specifically add extensions */
+                $arr_extensions = array_filter(
+                    ['redis', 'igbinary', 'msgpack', 'json'],
+                    function ($module) use ($modules) {
+                        return strpos($modules, $module) === false;
+                    }
+                );
+
+                /* If any are needed add them to the command */
+                if ($arr_extensions) {
                     $cmd .= ' --no-php-ini';
-                    if (!$msgpack) {
-                        $cmd .= ' --define extension=msgpack.so';
-                    }
-                    if (!$igbinary) {
-                        $cmd .= ' --define extension=igbinary.so';
-                    }
-                    if (!$redis) {
-                        $cmd .= ' --define extension=' . dirname(__DIR__) . '/modules/redis.so';
+                    foreach ($arr_extensions as $str_extension) {
+                        /* We want to use the locally built redis extension */
+                        if ($str_extension == 'redis') {
+                            $str_extension = dirname(__DIR__) . '/modules/redis';
+                        }
+
+                        $cmd .= " --define extension=$str_extension.so";
                     }
                 }
             }
