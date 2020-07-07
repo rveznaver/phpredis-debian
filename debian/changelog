@@ -1,3 +1,10 @@
+php-redis (5.3.0+4.3.0-2) unstable; urgency=medium
+
+  * Update php-redis to pre-release branch of 5.3.1 to fix the serious
+    crash
+
+ -- Ondřej Surý <ondrej@debian.org>  Tue, 07 Jul 2020 08:53:45 +0200
+
 php-redis (5.3.0+4.3.0-1) unstable; urgency=medium
 
   * New upstream version 5.3.0+4.3.0
