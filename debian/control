@@ -4,8 +4,8 @@ Priority: optional
 Maintainer: Debian PHP PECL Maintainers <team+php-pecl@tracker.debian.org>
 Uploaders: Jonas Genannt <jonas.genannt@capi2name.de>,
            Ondřej Surý <ondrej@debian.org>
-Build-Depends: debhelper (>= 9.20160709~),
-               dh-php (>= 0.33~),
+Build-Depends: debhelper (>= 10~),
+               dh-php (>= 1.0~),
                php-all-dev,
                php-igbinary
 Standards-Version: 3.9.8
@@ -18,8 +18,11 @@ Architecture: any
 Pre-Depends: php-common (>= 2:69~)
 Depends: php-igbinary,
          ${misc:Depends},
+         ${pecl:Depends},
          ${php:Depends},
          ${shlibs:Depends}
+Breaks: ${pecl:Breaks}
+Replaces: ${pecl:Replaces}
 Suggests: redis-server
 Provides: ${php:Provides}
 Description: PHP extension for interfacing with Redis
