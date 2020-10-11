@@ -1,3 +1,10 @@
+php-redis (5.3.2~rc1+4.3.0-2) unstable; urgency=medium
+
+  * Add igbinary as optional dependency to package*.xml
+  * Update for dh-php >= 2.0 support
+
+ -- Ondřej Surý <ondrej@debian.org>  Sun, 11 Oct 2020 14:31:07 +0200
+
 php-redis (5.3.2~rc1+4.3.0-1) unstable; urgency=medium
 
   * Build with dh-php >= 1.0
