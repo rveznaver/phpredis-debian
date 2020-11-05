@@ -25,10 +25,10 @@ index 1fcc4ae..50e9530 100644
   <providesextension>redis</providesextension>
   <extsrcrelease>
 diff --git a/package.xml b/package.xml
-index 51ad0f6..ae03fb2 100644
+index 412d4c9..0360fcb 100644
 --- a/package.xml
 +++ b/package.xml
-@@ -121,6 +121,12 @@ You can find a detailed list of changes in Changelog.md and package.xml
+@@ -136,6 +136,12 @@ phpredis 5.3.2RC1
      <min>1.4.0b1</min>
     </pearinstaller>
    </required>
