@@ -22,22 +22,19 @@
   <email>n.favrefelix@gmail.com</email>
   <active>no</active>
  </lead>
- <date>2020-10-07</date>
- <time>12:00:55</time>
+ <date>2020-10-22</date>
+ <time>07:06:39</time>
  <version>
-  <release>5.3.2RC1</release>
+  <release>5.3.2</release>
   <api>5.3.2</api>
  </version>
  <stability>
-  <release>alpha</release>
-  <api>alpha</api>
+  <release>stable</release>
+  <api>stable</api>
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 5.3.2RC1
-
 This release containse some bugfixes and small improvements.
-
 You can find a detailed list of changes in Changelog.md and package.xml
 
 * Sponsors
@@ -45,6 +42,24 @@ You can find a detailed list of changes in Changelog.md and package.xml
   ~ BlueHost - https://bluehost.com
   ~ Redis Cache Pro for WordPress - https://wprediscache.com
   ~ Avtandil Kikabidze - https://github.com/akalongman
+  ~ Oleg Babushkin - https://github.com/olbabushkin
+
+phpredis 5.3.2
+
+* Use &quot;%.17g&quot; sprintf format for doubles as done in Redis server. [32be3006] (Pavlo Yatsukhnenko)
+* Allow to pass NULL as RedisCluster stream context options. [72024afe] (Pavlo Yatsukhnenko)
+
+---
+
+phpredis 5.3.2RC2
+
+---
+
+* Verify SET options are strings before testing them as strings [514bc371] (Michael Grunder)
+
+---
+
+phpredis 5.3.2RC1
 
 ---
 * Fix cluster segfault when dealing with NULL multi bulk replies in RedisCluster [950e8de8] (Michael Grunder, Alex Offshore)
@@ -71,7 +86,7 @@ You can find a detailed list of changes in Changelog.md and package.xml
    <file md5sum="fc0a6dafce83ba9245ab7f074490b484" name="tests/RedisArrayTest.php" role="test" />
    <file md5sum="6513f259e65f0a819d7862254dab4e05" name="tests/RedisClusterTest.php" role="test" />
    <file md5sum="bded559e9591a76ba7185446fa29fc29" name="tests/RedisSentinelTest.php" role="test" />
-   <file md5sum="766ae9f10c8e902524442f5a44f0ffde" name="tests/RedisTest.php" role="test" />
+   <file md5sum="039a073388a65eb9b028d78ac153ab7e" name="tests/RedisTest.php" role="test" />
    <file md5sum="11be96db34a61ad8c6cd0851736a6085" name="tests/TestRedis.php" role="test" />
    <file md5sum="b1594a4ffe4f51a8af0a5687dc09d942" name="tests/TestSuite.php" role="test" />
    <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
@@ -92,17 +107,17 @@ You can find a detailed list of changes in Changelog.md and package.xml
    <file md5sum="09aac94ea95df47359e98dd019312c9c" name="config.m4" role="src" />
    <file md5sum="f434a1c16ff547fe903529b178e95095" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="802ca5829cbc69fda77d84e931fac100" name="library.c" role="src" />
+   <file md5sum="1bdfe48cbb6cc89e1724d70827ebc20f" name="library.c" role="src" />
    <file md5sum="490047cce4ca6cd18e71b08be3582353" name="library.h" role="src" />
-   <file md5sum="bd26d2d2ef4b05d02594f3dc55fb8f13" name="php_redis.h" role="src" />
+   <file md5sum="1be0b94898be5232c068bb53eb119ae2" name="php_redis.h" role="src" />
    <file md5sum="f9a4acbe79a2cc9ed90c3d892a092236" name="redis.c" role="src" />
    <file md5sum="fc8998c90a6f12f0a247245270df76bc" name="redis_array.c" role="src" />
    <file md5sum="c8be8aeb60f4ec2c594af4189a55c855" name="redis_array.h" role="src" />
    <file md5sum="cebca00a3395ea7da5eb7e28e2d2e46f" name="redis_array_impl.c" role="src" />
    <file md5sum="842f455fa52de820d693723e05fa4e6e" name="redis_array_impl.h" role="src" />
-   <file md5sum="9a7c03a12a48ec2c4ee3477b742b58cf" name="redis_cluster.c" role="src" />
+   <file md5sum="ef311ad382a1c25f6b371fbbc6e0d2d2" name="redis_cluster.c" role="src" />
    <file md5sum="1621c2b47868539556207373e6e106e5" name="redis_cluster.h" role="src" />
-   <file md5sum="fc70790c40104a396f3bf77b04c2ba3b" name="redis_commands.c" role="src" />
+   <file md5sum="ccac7fd4c9ee93a4031bb610ab714115" name="redis_commands.c" role="src" />
    <file md5sum="ffe46c3601f747ea94fa48a6afebd8a8" name="redis_commands.h" role="src" />
    <file md5sum="e2e3c08d6785bbacf94d1dac03af924f" name="redis_session.c" role="src" />
    <file md5sum="460f37ce69ec58a24537ac1e914f85e2" name="redis_session.h" role="src" />
@@ -131,19 +146,16 @@ You can find a detailed list of changes in Changelog.md and package.xml
  <changelog>
   <release>
    <stability>
-    <release>alpha</release>
-    <api>alpha</api>
+    <release>stable</release>
+    <api>stable</api>
    </stability>
    <version>
-    <release>5.3.2RC1</release>
+    <release>5.3.2</release>
     <api>5.3.2</api>
    </version>
-   <date>2020-10-07</date>
+   <date>2020-10-22</date>
    <notes>
-phpredis 5.3.2RC1
-
 This release containse some bugfixes and small improvements.
-
 You can find a detailed list of changes in Changelog.md and package.xml
 
 * Sponsors
@@ -151,6 +163,24 @@ You can find a detailed list of changes in Changelog.md and package.xml
   ~ BlueHost - https://bluehost.com
   ~ Redis Cache Pro for WordPress - https://wprediscache.com
   ~ Avtandil Kikabidze - https://github.com/akalongman
+  ~ Oleg Babushkin - https://github.com/olbabushkin
+
+phpredis 5.3.2
+
+* Use &quot;%.17g&quot; sprintf format for doubles as done in Redis server. [32be3006] (Pavlo Yatsukhnenko)
+* Allow to pass NULL as RedisCluster stream context options. [72024afe] (Pavlo Yatsukhnenko)
+
+---
+
+phpredis 5.3.2RC2
+
+---
+
+* Verify SET options are strings before testing them as strings [514bc371] (Michael Grunder)
+
+---
+
+phpredis 5.3.2RC1
 
 ---
 * Fix cluster segfault when dealing with NULL multi bulk replies in RedisCluster [950e8de8] (Michael Grunder, Alex Offshore)
