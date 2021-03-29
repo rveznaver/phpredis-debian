@@ -4573,6 +4573,14 @@ class Redis_Test extends TestSuite
         if (!defined('Redis::COMPRESSION_ZSTD')) {
             $this->markTestSkipped();
         }
+
+        /* Issue 1936 regression.  Make sure we don't overflow on bad data */
+        $this->redis->del('badzstd');
+        $this->redis->set('badzstd', '123');
+        $this->redis->setOption(Redis::OPT_COMPRESSION, Redis::COMPRESSION_ZSTD);
+        $this->assertEquals('123', $this->redis->get('badzstd'));
+        $this->redis->setOption(Redis::OPT_COMPRESSION, Redis::COMPRESSION_NONE);
+
         $this->checkCompression(Redis::COMPRESSION_ZSTD, 0);
         $this->checkCompression(Redis::COMPRESSION_ZSTD, 9);
     }
@@ -4610,6 +4618,10 @@ class Redis_Test extends TestSuite
                 $this->assertEquals($val, $this->redis->get('key'));
             }
         }
+
+        // Issue 1945. Ensure we decompress data with hmget.
+        $this->redis->hset('hkey', 'data', 'abc');
+        $this->assertEquals('abc', current($this->redis->hmget('hkey', ['data'])));
     }
 
     public function testDumpRestore() {
@@ -6152,7 +6164,7 @@ class Redis_Test extends TestSuite
                 if (is_array($arr_arg)) {
                     @call_user_func_array([$obj_new, 'auth'], $arr_arg);
                 } else {
-                    call_user_func([$obj_new, 'auth']);
+                    @call_user_func([$obj_new, 'auth']);
                 }
             } catch (Exception $ex) {
                 unset($ex); /* Suppress intellisense warning */
@@ -6308,10 +6320,16 @@ class Redis_Test extends TestSuite
     {
         $this->setSessionHandler();
         $sessionId = $this->generateSessionId();
-        $this->startSessionProcess($sessionId, 5, true);
-        usleep(100000);
 
-        $this->assertTrue($this->redis->exists($this->sessionPrefix . $sessionId . '_LOCK'));
+        $this->startSessionProcess($sessionId, 5, true);
+
+        $maxwait = (ini_get('redis.session.lock_wait_time') *
+                    ini_get('redis.session.lock_retries') /
+                    1000000.00);
+
+        $exist = $this->waitForSessionLockKey($sessionId, $maxwait + 1);
+        $this->assertTrue($exist);
+        $this->redis->del($this->sessionPrefix . $sessionId . '_LOCK');
     }
 
     public function testSession_lockingDisabledByDefault()
@@ -6336,8 +6354,7 @@ class Redis_Test extends TestSuite
         $this->setSessionHandler();
         $sessionId = $this->generateSessionId();
         $this->startSessionProcess($sessionId, 1, true);
-        usleep(1100000);
-
+        $this->waitForProcess('startSession.php', 5);
         $this->assertFalse($this->redis->exists($this->sessionPrefix . $sessionId . '_LOCK'));
     }
 
@@ -6396,20 +6413,23 @@ class Redis_Test extends TestSuite
         $this->assertTrue('firstProcess' !== $this->getSessionData($sessionId));
     }
 
-    public function testSession_correctLockRetryCount()
-    {
+    public function testSession_correctLockRetryCount() {
         $this->setSessionHandler();
         $sessionId = $this->generateSessionId();
+
+        /* Start another process and wait until it has the lock */
         $this->startSessionProcess($sessionId, 10, true);
-        usleep(100000);
+        if ( ! $this->waitForSessionLockKey($sessionId, 2)) {
+            $this->assertTrue(false);
+            return;
+        }
 
-        $start = microtime(true);
-        $sessionSuccessful = $this->startSessionProcess($sessionId, 0, false, 10, true, 1000000, 3);
-        $end = microtime(true);
-        $elapsedTime = $end - $start;
+        $t1 = microtime(true);
+        $ok = $this->startSessionProcess($sessionId, 0, false, 10, true, 100000, 10);
+        if ( ! $this->assertFalse($ok)) return;
+        $t2 = microtime(true);
 
-        $this->assertTrue($elapsedTime > 3 && $elapsedTime < 4);
-        $this->assertFalse($sessionSuccessful);
+        $this->assertTrue($t2 - $t1 >= 1 && $t2 - $t1 <= 3);
     }
 
     public function testSession_defaultLockRetryCount()
@@ -6417,7 +6437,14 @@ class Redis_Test extends TestSuite
         $this->setSessionHandler();
         $sessionId = $this->generateSessionId();
         $this->startSessionProcess($sessionId, 10, true);
-        usleep(100000);
+
+        $keyname = $this->sessionPrefix . $sessionId . '_LOCK';
+        $begin = microtime(true);
+
+        if ( ! $this->waitForSessionLockKey($sessionId, 3)) {
+            $this->assertTrue(false);
+            return;
+        }
 
         $start = microtime(true);
         $sessionSuccessful = $this->startSessionProcess($sessionId, 0, false, 10, true, 200000, 0);
@@ -6432,20 +6459,27 @@ class Redis_Test extends TestSuite
     {
         $this->setSessionHandler();
         $sessionId = $this->generateSessionId();
-        $this->startSessionProcess($sessionId, 3, true, 1); // Process 1
-        usleep(100000);
-        $this->startSessionProcess($sessionId, 5, true);    // Process 2
 
-        $start = microtime(true);
-        // Waiting until TTL of process 1 ended and process 2 locked the session,
-        // because is not guaranteed which waiting process gets the next lock
-        sleep(1);
-        $sessionSuccessful = $this->startSessionProcess($sessionId, 0, false);
-        $end = microtime(true);
-        $elapsedTime = $end - $start;
+        $t1 = microtime(true);
 
-        $this->assertTrue($elapsedTime > 5);
-        $this->assertTrue($sessionSuccessful);
+        /* 1.  Start a background process, and wait until we are certain
+         *     the lock was attained. */
+        $nsec = 3;
+        $this->startSessionProcess($sessionId, $nsec, true, $nsec);
+        if ( ! $this->waitForSessionLockKey($sessionId, 1)) {
+            $this->assertFalse(true);
+            return;
+        }
+
+        /* 2.  Attempt to lock the same session.  This should force us to
+         *     wait until the first lock is released. */
+        $t2 = microtime(true);
+        $ok = $this->startSessionProcess($sessionId, 0, false);
+        $t3 = microtime(true);
+
+        /* 3.  Verify that we did in fact have to wait for this lock */
+        $this->assertTrue($ok);
+        $this->assertTrue($t3 - $t2 >= $nsec - ($t2 - $t1));
     }
 
     public function testSession_lockWaitTime()
@@ -6702,6 +6736,53 @@ class Redis_Test extends TestSuite
             exec($command, $output);
             return ($background || (count($output) == 1 && $output[0] == 'SUCCESS')) ? true : false;
         }
+    }
+
+    /**
+     * @param string $session_id
+     * @param string $max_wait_sec
+     *
+     * Sometimes we want to block until a session lock has been detected
+     * This is better and faster than arbitrarily sleeping.  If we don't
+     * detect the session key within the specified maximum number of
+     * seconds, the function returns failure.
+     *
+     * @return bool
+     */
+    private function waitForSessionLockKey($session_id, $max_wait_sec) {
+        $now = microtime(true);
+        $key = $this->sessionPrefix . $session_id . '_LOCK';
+
+        do {
+            usleep(10000);
+            $exists = $this->redis->exists($key);
+        } while (!$exists && microtime(true) <= $now + $max_wait_sec);
+
+        return $exists || $this->redis->exists($key);
+    }
+
+    /**
+     * @param string $str_search pattern to look for in ps
+     * @param int    $timeout    Maximum amount of time to wait
+     *
+     * Small helper function to wait until we no longer detect a running process.
+     * This is an attempt to fix timing related false failures on session tests
+     * when running in CI.
+     */
+    function waitForProcess($str_search, $timeout = 0.0) {
+        $st = microtime(true);
+
+        do {
+            $str_procs = shell_exec("ps aux|grep $str_search|grep -v grep");
+            $arr_procs = array_filter(explode("\n", $str_procs));
+            if (count($arr_procs) == 0)
+                return true;
+
+            usleep(10000);
+            $elapsed = microtime(true) - $st;
+        } while ($timeout < 0 || $elapsed < $timeout);
+
+        return false;
     }
 
     /**

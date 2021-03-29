@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<package packagerversion="1.10.6" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
+<package packagerversion="1.10.12" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
  <name>redis</name>
  <channel>pecl.php.net</channel>
  <summary>PHP extension for interfacing with Redis</summary>
@@ -22,11 +22,11 @@
   <email>n.favrefelix@gmail.com</email>
   <active>no</active>
  </lead>
- <date>2020-10-22</date>
- <time>07:06:39</time>
+ <date>2021-03-24</date>
+ <time>17:08:05</time>
  <version>
-  <release>5.3.2</release>
-  <api>5.3.2</api>
+  <release>5.3.4</release>
+  <api>5.3.4</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,46 +34,26 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-This release containse some bugfixes and small improvements.
+phpredis 5.3.4
+
+This release fixes a multi/pipeline segfault on apple silicon as well as 
+two small compression related bugs.
+
 You can find a detailed list of changes in Changelog.md and package.xml
+
+* Fix multi/pipeline segfault on Apple silicon [e0796d48] (Michael Grunder)
+* Pass compression flag on HMGET in RedisCluster [edc724e6] (Adam Olley)
+* Abide by ZSTD error return constants [8400ed1c] (Michael Grunder)
+* Fix timing related CI session tests [9b986bf8] (Michael Grunder)
 
 * Sponsors
   ~ Audiomack - https://audiomack.com
+  ~ Open LMS - https://openlms.net
   ~ BlueHost - https://bluehost.com
-  ~ Redis Cache Pro for WordPress - https://wprediscache.com
+  ~ Object Cache Pro for WordPress - https://objectcache.pro
   ~ Avtandil Kikabidze - https://github.com/akalongman
-  ~ Oleg Babushkin - https://github.com/olbabushkin
-
-phpredis 5.3.2
-
-* Use &quot;%.17g&quot; sprintf format for doubles as done in Redis server. [32be3006] (Pavlo Yatsukhnenko)
-* Allow to pass NULL as RedisCluster stream context options. [72024afe] (Pavlo Yatsukhnenko)
-
----
-
-phpredis 5.3.2RC2
-
----
-
-* Verify SET options are strings before testing them as strings [514bc371] (Michael Grunder)
-
----
-
-phpredis 5.3.2RC1
-
----
-* Fix cluster segfault when dealing with NULL multi bulk replies in RedisCluster [950e8de8] (Michael Grunder, Alex Offshore)
-* Fix xReadGroup() must return message id [500916a4] (Pavlo Yatsukhnenko)
-* Fix memory leak in rediscluster session handler [b2cffffc] (Pavlo Yatsukhnenko)
-* Fix XInfo() returns false if the stream is empty [5719c9f7, 566fdeeb] (Pavlo Yatsukhnenko, Michael Grunder)
-* Relax requirements on set&apos;s expire argument [36458071] (Michael Grunder)
-* Refactor redis_sock_check_liveness [c5950644] (Pavlo Yatsukhnenko)
-* PHP8 compatibility [a7662da7, f4a30cb2, 17848791] (Pavlo Yatsukhnenko, Remi Collet)
-* Update documentation [c9ed151d, 398c99d9] (Ali Alwash, Gregoire Pineau)
-* Add Redis::OPT_NULL_MULTIBULK_AS_NULL setting to treat NULL multi bulk replies as NULL instead of []. [950e8de8] (Michael Grunder, Alex Offshore)
-* Allow to specify stream context for rediscluster session handler [a8daaff8, 4fbe7df7] (Pavlo Yatsukhnenko)
-* Add new parameter to RedisCluster to specify stream ssl/tls context. [f771ea16] (Pavlo Yatsukhnenko)
-* Add new parameter to RedisSentinel to specify auth information [81c502ae] (Pavlo Yatsukhnenko)
+  ~ Zaher Ghaibeh - https://github.com/zaherg
+  ~ BatchLabs - https://batch.com
  </notes>
  <contents>
   <dir name="/">
@@ -85,8 +65,8 @@ phpredis 5.3.2RC1
    <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
    <file md5sum="fc0a6dafce83ba9245ab7f074490b484" name="tests/RedisArrayTest.php" role="test" />
    <file md5sum="6513f259e65f0a819d7862254dab4e05" name="tests/RedisClusterTest.php" role="test" />
-   <file md5sum="bded559e9591a76ba7185446fa29fc29" name="tests/RedisSentinelTest.php" role="test" />
-   <file md5sum="039a073388a65eb9b028d78ac153ab7e" name="tests/RedisTest.php" role="test" />
+   <file md5sum="c3456487adf190624600fc8c2b52a06f" name="tests/RedisSentinelTest.php" role="test" />
+   <file md5sum="35daa1a3a7e0d73173bb4e0d006e1c1b" name="tests/RedisTest.php" role="test" />
    <file md5sum="11be96db34a61ad8c6cd0851736a6085" name="tests/TestRedis.php" role="test" />
    <file md5sum="b1594a4ffe4f51a8af0a5687dc09d942" name="tests/TestSuite.php" role="test" />
    <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
@@ -96,26 +76,26 @@ phpredis 5.3.2RC1
    <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
    <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
-   <file md5sum="c3ba3a2af5160f69e0b887edaffa3e05" name="README.markdown" role="doc" />
+   <file md5sum="005f993408f471240d03cdf9119a9267" name="README.markdown" role="doc" />
    <file md5sum="cea6dcf863a9dffb1772187d65a0ea2c" name="INSTALL.markdown" role="src" />
    <file md5sum="89d0886085e6a4bcc43ef77948620814" name="arrays.markdown" role="doc" />
    <file md5sum="69168ab1cb48733bf4000aa0e40c0958" name="cluster.markdown" role="doc" />
    <file md5sum="dc17c1ecdcca469aed66aadf54735e67" name="sentinel.markdown" role="doc" />
-   <file md5sum="607950bc1017a85fe6a95a86117e467e" name="cluster_library.c" role="src" />
+   <file md5sum="65b64b1fa066178988720f52fa148ea6" name="cluster_library.c" role="src" />
    <file md5sum="e37cba18b5e02e16bc2156b77b899924" name="cluster_library.h" role="src" />
-   <file md5sum="ddbc9e2f9a01a7c1774b488551593717" name="common.h" role="src" />
+   <file md5sum="61a90ace96e5c21a41be64068dabafa2" name="common.h" role="src" />
    <file md5sum="09aac94ea95df47359e98dd019312c9c" name="config.m4" role="src" />
    <file md5sum="f434a1c16ff547fe903529b178e95095" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="1bdfe48cbb6cc89e1724d70827ebc20f" name="library.c" role="src" />
-   <file md5sum="490047cce4ca6cd18e71b08be3582353" name="library.h" role="src" />
-   <file md5sum="1be0b94898be5232c068bb53eb119ae2" name="php_redis.h" role="src" />
-   <file md5sum="f9a4acbe79a2cc9ed90c3d892a092236" name="redis.c" role="src" />
+   <file md5sum="e74da1b83f53c2ab85ae9d3284979d8f" name="library.c" role="src" />
+   <file md5sum="831cc16db06bb60cadc55cb86844f204" name="library.h" role="src" />
+   <file md5sum="a7b7ab58355673fd5ab67c0bb26a70db" name="php_redis.h" role="src" />
+   <file md5sum="4cb91d96186ed1ff8e59c5f57e443e49" name="redis.c" role="src" />
    <file md5sum="fc8998c90a6f12f0a247245270df76bc" name="redis_array.c" role="src" />
-   <file md5sum="c8be8aeb60f4ec2c594af4189a55c855" name="redis_array.h" role="src" />
-   <file md5sum="cebca00a3395ea7da5eb7e28e2d2e46f" name="redis_array_impl.c" role="src" />
-   <file md5sum="842f455fa52de820d693723e05fa4e6e" name="redis_array_impl.h" role="src" />
-   <file md5sum="ef311ad382a1c25f6b371fbbc6e0d2d2" name="redis_cluster.c" role="src" />
+   <file md5sum="21c7ccb50b7a92314a28124e67ce2b4b" name="redis_array.h" role="src" />
+   <file md5sum="87dc662cb6711c71c63fc1491f077680" name="redis_array_impl.c" role="src" />
+   <file md5sum="3eb40acbd30abf7e5989b4a5cbd555f7" name="redis_array_impl.h" role="src" />
+   <file md5sum="ddca080ac6df070c97d99700e015e80e" name="redis_cluster.c" role="src" />
    <file md5sum="1621c2b47868539556207373e6e106e5" name="redis_cluster.h" role="src" />
    <file md5sum="ccac7fd4c9ee93a4031bb610ab714115" name="redis_commands.c" role="src" />
    <file md5sum="ffe46c3601f747ea94fa48a6afebd8a8" name="redis_commands.h" role="src" />
@@ -123,8 +103,8 @@ phpredis 5.3.2RC1
    <file md5sum="460f37ce69ec58a24537ac1e914f85e2" name="redis_session.h" role="src" />
    <file md5sum="b25d8f384a8d23b45bc76aae19d0fd5f" name="redis_sentinel.c" role="src" />
    <file md5sum="c49385b26166b5f6e0673ccff35c3fde" name="redis_sentinel.h" role="src" />
-   <file md5sum="45a1e96163214425cd9a0425ea5b5808" name="sentinel_library.c" role="src" />
-   <file md5sum="d8ce14c367d313d9086f2f24f71a77cb" name="sentinel_library.h" role="src" />
+   <file md5sum="9784948be401db6a110af810fc4d5908" name="sentinel_library.c" role="src" />
+   <file md5sum="b5bdcd7185404b59121bf844905d6ba0" name="sentinel_library.h" role="src" />
   </dir>
  </contents>
  <dependencies>
@@ -144,6 +124,38 @@ phpredis 5.3.2RC1
   <configureoption default="no" name="enable-redis-zstd" prompt="enable zstd compression support?" />
  </extsrcrelease>
  <changelog>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>5.3.3</release>
+    <api>5.3.3</api>
+   </version>
+   <date>2021-03-23</date>
+   <notes>
+phpredis 5.3.3
+
+This release mostly includes just small PHP 8 Windows compatibility fixes
+such that pecl.php.net can automatically build Windows DLLs.
+
+You can find a detailed list of changes in Changelog.md and package.xml
+
+* Fix PHP8 Windows includes [270b4db8] (Jan-E)
+* Fix hash ops for php 8.0.1 [87297cbb] (defender-11)
+* Disable cloning Redis and RedisCluster objects [cd05a344]
+  (Michael Grunder)
+
+* Sponsors
+  ~ Audiomack - https://audiomack.com
+  ~ BlueHost - https://bluehost.com
+  ~ Redis Cache Pro for WordPress - https://wprediscache.com
+  ~ Avtandil Kikabidze - https://github.com/akalongman
+  ~ Zaher Ghaibeh - https://github.com/zaherg
+  ~ BatchLabs - https://batch.com
+   </notes>
+  </release>
   <release>
    <stability>
     <release>stable</release>
