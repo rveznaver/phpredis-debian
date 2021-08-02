@@ -2,7 +2,7 @@ php-redis (5.3.4+4.3.0-2) unstable; urgency=medium
 
   * Enable compression support for php-redis [GH #1585]
 
- -- Ondřej Surý <ondrej@debian.org>  Mon, 02 Aug 2021 11:40:39 +0200
+ -- Ondřej Surý <ondrej@debian.org>  Mon, 02 Aug 2021 12:12:12 +0200
 
 php-redis (5.3.4+4.3.0-1) unstable; urgency=medium
 
