@@ -6,6 +6,8 @@ Uploaders: Jonas Genannt <jonas.genannt@capi2name.de>,
            Ondřej Surý <ondrej@debian.org>
 Build-Depends: debhelper (>= 10~),
                dh-php (>= 3.1~),
+               liblz4-dev,
+               libzstd-dev,
                php-all-dev,
                php-igbinary-all-dev
 Standards-Version: 4.5.1
