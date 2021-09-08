@@ -1,3 +1,10 @@
+php-redis (5.3.4+4.3.0-4) unstable; urgency=medium
+
+  * Revert "Don't enable compression support on Debian Jessie and Ubuntu
+    Xenial backports"
+
+ -- Ondřej Surý <ondrej@debian.org>  Wed, 08 Sep 2021 18:54:39 +0200
+
 php-redis (5.3.4+4.3.0-3) unstable; urgency=medium
 
   * Don't enable compression support on Debian Jessie and Ubuntu Xenial
