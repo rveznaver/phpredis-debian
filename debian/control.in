@@ -5,7 +5,7 @@ Maintainer: Debian PHP PECL Maintainers <team+php-pecl@tracker.debian.org>
 Uploaders: Jonas Genannt <jonas.genannt@capi2name.de>,
            Ondřej Surý <ondrej@debian.org>
 Build-Depends: debhelper (>= 10~),
-               dh-php (>= 3.1~),
+               dh-php (>= 4~),
                liblz4-dev,
                libzstd-dev,
                php-all-dev,
