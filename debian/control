@@ -52,7 +52,7 @@ Description: PHP extension for interfacing with Redis
  persistent key-value store.  The php-redis module provides an easy
  object oriented interface.
 
-Package: php8.1-redis
+Package: php7.4-redis
 Architecture: any
 Pre-Depends: php-common (>= 2:69~)
 Depends: ${misc:Depends},
