@@ -22,11 +22,11 @@
   <email>n.favrefelix@gmail.com</email>
   <active>no</active>
  </lead>
- <date>2021-03-24</date>
- <time>17:08:05</time>
+ <date>2021-12-18</date>
+ <time>22:03:33</time>
  <version>
-  <release>5.3.4</release>
-  <api>5.3.4</api>
+  <release>5.3.5</release>
+  <api>5.3.5</api>
  </version>
  <stability>
   <release>stable</release>
@@ -34,26 +34,88 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-phpredis 5.3.4
+phpredis 5.3.5
 
-This release fixes a multi/pipeline segfault on apple silicon as well as 
-two small compression related bugs.
+This release adds support for exponential backoff w/jitter, experimental
+support for detecting a dirty connection, as well as many other fixes
+and improvements.
 
 You can find a detailed list of changes in Changelog.md and package.xml
+or by inspecting the git commit logs.
 
-* Fix multi/pipeline segfault on Apple silicon [e0796d48] (Michael Grunder)
-* Pass compression flag on HMGET in RedisCluster [edc724e6] (Adam Olley)
-* Abide by ZSTD error return constants [8400ed1c] (Michael Grunder)
-* Fix timing related CI session tests [9b986bf8] (Michael Grunder)
+--- Sponsors ---
 
-* Sponsors
-  ~ Audiomack - https://audiomack.com
-  ~ Open LMS - https://openlms.net
-  ~ BlueHost - https://bluehost.com
-  ~ Object Cache Pro for WordPress - https://objectcache.pro
-  ~ Avtandil Kikabidze - https://github.com/akalongman
-  ~ Zaher Ghaibeh - https://github.com/zaherg
-  ~ BatchLabs - https://batch.com
+Audiomack - https://audiomack.com
+Open LMS - https://openlms.net
+BlueHost - https://bluehost.com
+Object Cache Pro for WordPress - https://objectcache.pro
+Avtandil Kikabidze - https://github.com/akalongman
+Zaher Ghaibeh - https://github.com/zaherg
+BatchLabs - https://batch.com
+Luis Zarate - https://github.com/jlzaratec
+
+---
+
+phpredis 5.3.5
+
+* Fix typo in cluster_scan_resp [44affad2] (Michael Grunder)
+
+---
+
+phpredis 5.3.5RC1
+
+* Fixed segfault in redis_setoption_handler [692e4e84] (Pavlo Yatsukhnenko)
+* Fix masters array in the event of a cluster failover [bce692962] (Bar Shaul)
+* Fix 32 bit type error [672dec87f] (Remi Collet)
+* Fix radix character in certain locales [89a871e24] (Pavlo Yatsukhnenko)
+* ZSTD Validation fix [6a77ef5cd] (Michael Grunder)
+* Remove superfluous typecast [b2871471f] (Remi Collet)
+
+* Updated documentation [f84168657, d017788e7, 20ac84710, 0adf05260,
+  aee29bf73, 09a095e72, 12ffbf33a, ff331af98, a6bdb8731, 305c15840,
+  1aa10e93a, d78b0c79d, c6d37c27c, a6303f5b9, d144bd2c7, a6fb815ef, 9ef862bc6]
+ (neodisco, Clement Tessier, T. Todua, dengliming, Maxime Cornet,
+  Emanuele Filannino Michael Grunder)
+
+* Travis CI Fixes
+  [a43f4586e, 4fde8178f, 7bd5415ac, fdb8c4bb7, d4f407470]
+  (Pavlo Yatsukhnenko)
+
+* Minor fixes/cleanup
+  [2e190adc1, 99975b592, 9d0879fa5, 22b06457b]
+  (Pavlo Yatsukhnenko)
+
+* Fix RedisArray constructor bug
+  [85dc883ba](https://github.com/phpredis/phpredis/commit/85dc883ba)
+  ([Pavlo Yatsukhnenko](https://github.com/yatsukhnenko))
+
+* Moved to GitHub Actions
+  [4d2afa786, 502d09fd5] (Pavlo Yatsukhnenko)
+
+* Use more appropriate array iteration macro
+  [6008900c2] (Pavlo Yatsukhnenko)
+
+* Clean up session tests
+  [ab25ae7f3] (Michael Grunder)
+
+* RedisArray refactors [1250f0001, 017b2ea7f, 37ed3f079]
+  (Pavlo Yatsukhnenko)
+
+* Use zend_parse_parameters_none helper
+  [a26b14dbe] (Remi Collet)
+
+* Support for various exponential backoff strategies
+  [#1986, #1993, 732eb8dcb, 05129c3a3, 5bba6a7fc],
+  (Nathaniel Braun)
+
+* Added experimental support for detecting a dirty connection
+  [d68579562] (Michael Grunder)
+
+* Created distinct compression utility methods (pack/unpack)
+  [#1939, da2790aec] (Michael Grunder)
+
+* SMISMEMBER Command
+  [#1894, ae2382472, ed283e1ab] (Pavlo Yatsukhnenko)
  </notes>
  <contents>
   <dir name="/">
@@ -64,11 +126,11 @@ You can find a detailed list of changes in Changelog.md and package.xml
    <file md5sum="f56a91842e1a56820efe3f35fcfa486e" name="liblzf/lzf_c.c" role="src" />
    <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
    <file md5sum="fc0a6dafce83ba9245ab7f074490b484" name="tests/RedisArrayTest.php" role="test" />
-   <file md5sum="6513f259e65f0a819d7862254dab4e05" name="tests/RedisClusterTest.php" role="test" />
+   <file md5sum="c0c75574945110e43500740330c5ca64" name="tests/RedisClusterTest.php" role="test" />
    <file md5sum="c3456487adf190624600fc8c2b52a06f" name="tests/RedisSentinelTest.php" role="test" />
-   <file md5sum="35daa1a3a7e0d73173bb4e0d006e1c1b" name="tests/RedisTest.php" role="test" />
+   <file md5sum="93f08c25b99857c52b8764650e60bd53" name="tests/RedisTest.php" role="test" />
    <file md5sum="11be96db34a61ad8c6cd0851736a6085" name="tests/TestRedis.php" role="test" />
-   <file md5sum="b1594a4ffe4f51a8af0a5687dc09d942" name="tests/TestSuite.php" role="test" />
+   <file md5sum="5314211ae095d0090a8beeb0eb1e1aa7" name="tests/TestSuite.php" role="test" />
    <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
    <file md5sum="41d74e22d416b8f211e9faa54c91f028" name="tests/regenerateSessionId.php" role="test" />
    <file md5sum="a6405025d1b66c45b72f2c770e791ca2" name="tests/startSession.php" role="test" />
@@ -76,32 +138,34 @@ You can find a detailed list of changes in Changelog.md and package.xml
    <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="COPYING" role="doc" />
    <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
-   <file md5sum="005f993408f471240d03cdf9119a9267" name="README.markdown" role="doc" />
-   <file md5sum="cea6dcf863a9dffb1772187d65a0ea2c" name="INSTALL.markdown" role="src" />
+   <file md5sum="98cd5fe0bccf280ce97fefe9e23234f3" name="README.markdown" role="doc" />
+   <file md5sum="1535ddd7af4b8ae0e62b97493b3fbeff" name="INSTALL.markdown" role="src" />
    <file md5sum="89d0886085e6a4bcc43ef77948620814" name="arrays.markdown" role="doc" />
-   <file md5sum="69168ab1cb48733bf4000aa0e40c0958" name="cluster.markdown" role="doc" />
-   <file md5sum="dc17c1ecdcca469aed66aadf54735e67" name="sentinel.markdown" role="doc" />
-   <file md5sum="65b64b1fa066178988720f52fa148ea6" name="cluster_library.c" role="src" />
-   <file md5sum="e37cba18b5e02e16bc2156b77b899924" name="cluster_library.h" role="src" />
-   <file md5sum="61a90ace96e5c21a41be64068dabafa2" name="common.h" role="src" />
-   <file md5sum="09aac94ea95df47359e98dd019312c9c" name="config.m4" role="src" />
-   <file md5sum="f434a1c16ff547fe903529b178e95095" name="config.w32" role="src" />
+   <file md5sum="2c013c82644ae9d40ac4458b2a4aee95" name="cluster.markdown" role="doc" />
+   <file md5sum="78c066824f52a49e782c34c2ae551485" name="sentinel.markdown" role="doc" />
+   <file md5sum="28ea560988dab4adb4dae32597659d57" name="backoff.c" role="src" />
+   <file md5sum="af0b29580d83ba055ff816664d7f3d83" name="backoff.h" role="src" />
+   <file md5sum="bb06eae679cd075aac1215ad45eb08bb" name="cluster_library.c" role="src" />
+   <file md5sum="824c8be057184c70c2b97b50a5963730" name="cluster_library.h" role="src" />
+   <file md5sum="27f4070057e1870148ae5a3f85a9ca1c" name="common.h" role="src" />
+   <file md5sum="029358b0c7c77d845ae42552e5d2027e" name="config.m4" role="src" />
+   <file md5sum="c962cae928bcb4986ebb17bf9d5a3811" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="e74da1b83f53c2ab85ae9d3284979d8f" name="library.c" role="src" />
-   <file md5sum="831cc16db06bb60cadc55cb86844f204" name="library.h" role="src" />
-   <file md5sum="a7b7ab58355673fd5ab67c0bb26a70db" name="php_redis.h" role="src" />
-   <file md5sum="4cb91d96186ed1ff8e59c5f57e443e49" name="redis.c" role="src" />
-   <file md5sum="fc8998c90a6f12f0a247245270df76bc" name="redis_array.c" role="src" />
+   <file md5sum="08c452c68eda736bbc99ebbbf3cd2019" name="library.c" role="src" />
+   <file md5sum="5118699f5602316481e994a13b58e84a" name="library.h" role="src" />
+   <file md5sum="5086bbc664a2ca1de8c076f8e95f29d3" name="php_redis.h" role="src" />
+   <file md5sum="7ba07dc0369643fbc962212e104f5eb9" name="redis.c" role="src" />
+   <file md5sum="92c61ae6949114a33110f328bbb03fd5" name="redis_array.c" role="src" />
    <file md5sum="21c7ccb50b7a92314a28124e67ce2b4b" name="redis_array.h" role="src" />
-   <file md5sum="87dc662cb6711c71c63fc1491f077680" name="redis_array_impl.c" role="src" />
-   <file md5sum="3eb40acbd30abf7e5989b4a5cbd555f7" name="redis_array_impl.h" role="src" />
-   <file md5sum="ddca080ac6df070c97d99700e015e80e" name="redis_cluster.c" role="src" />
-   <file md5sum="1621c2b47868539556207373e6e106e5" name="redis_cluster.h" role="src" />
-   <file md5sum="ccac7fd4c9ee93a4031bb610ab714115" name="redis_commands.c" role="src" />
-   <file md5sum="ffe46c3601f747ea94fa48a6afebd8a8" name="redis_commands.h" role="src" />
+   <file md5sum="4482ba14faf00690e930a507bb034d23" name="redis_array_impl.c" role="src" />
+   <file md5sum="17beb987bc073372d9ee903db1b37410" name="redis_array_impl.h" role="src" />
+   <file md5sum="353aaba552caef4f3d14ef9be32404c8" name="redis_cluster.c" role="src" />
+   <file md5sum="74503ead30891dd9dd997b8d32a5dfb0" name="redis_cluster.h" role="src" />
+   <file md5sum="7551e2d496fec32eac44611b73995830" name="redis_commands.c" role="src" />
+   <file md5sum="ff8e08f14a36fcf397b8865d7d8d9e85" name="redis_commands.h" role="src" />
    <file md5sum="e2e3c08d6785bbacf94d1dac03af924f" name="redis_session.c" role="src" />
    <file md5sum="460f37ce69ec58a24537ac1e914f85e2" name="redis_session.h" role="src" />
-   <file md5sum="b25d8f384a8d23b45bc76aae19d0fd5f" name="redis_sentinel.c" role="src" />
+   <file md5sum="0d6e460ed048a7077ffd21f1fb581857" name="redis_sentinel.c" role="src" />
    <file md5sum="c49385b26166b5f6e0673ccff35c3fde" name="redis_sentinel.h" role="src" />
    <file md5sum="9784948be401db6a110af810fc4d5908" name="sentinel_library.c" role="src" />
    <file md5sum="b5bdcd7185404b59121bf844905d6ba0" name="sentinel_library.h" role="src" />
@@ -130,10 +194,43 @@ You can find a detailed list of changes in Changelog.md and package.xml
     <api>stable</api>
    </stability>
    <version>
+    <release>5.3.4</release>
+    <api>5.3.4</api>
+   </version>
+   <date>2021-03-24</date>
+   <notes>
+phpredis 5.3.4
+
+This release fixes a multi/pipeline segfault on apple silicon as well as
+two small compression related bugs.
+
+You can find a detailed list of changes in Changelog.md and package.xml
+
+* Fix multi/pipeline segfault on Apple silicon [e0796d48] (Michael Grunder)
+* Pass compression flag on HMGET in RedisCluster [edc724e6] (Adam Olley)
+* Abide by ZSTD error return constants [8400ed1c] (Michael Grunder)
+* Fix timing related CI session tests [9b986bf8] (Michael Grunder)
+
+* Sponsors
+  ~ Audiomack - https://audiomack.com
+  ~ Open LMS - https://openlms.net
+  ~ BlueHost - https://bluehost.com
+  ~ Object Cache Pro for WordPress - https://objectcache.pro
+  ~ Avtandil Kikabidze - https://github.com/akalongman
+  ~ Zaher Ghaibeh - https://github.com/zaherg
+  ~ BatchLabs - https://batch.com
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
     <release>5.3.3</release>
     <api>5.3.3</api>
    </version>
-   <date>2021-03-23</date>
+   <date>2021-02-01</date>
    <notes>
 phpredis 5.3.3
 
