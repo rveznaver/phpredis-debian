@@ -1,6 +1,12 @@
+php-redis (5.3.5+4.3.0-4) unstable; urgency=medium
+
+  * Regenerate d/control for PHP 8.1
+
+ -- Ondřej Surý <ondrej@debian.org>  Sat, 01 Jan 2022 13:09:57 +0100
+
 php-redis (5.3.5+4.3.0-2) unstable; urgency=medium
 
-  * UNRELEASED
+  * Regenerate d/control for PHP 8.1
 
  -- Ondřej Surý <ondrej@debian.org>  Fri, 31 Dec 2021 09:38:51 +0100
 
