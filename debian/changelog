@@ -1,3 +1,9 @@
+php-redis (5.3.6+4.3.0-1) unstable; urgency=medium
+
+  * New upstream version 5.3.6+4.3.0
+
+ -- Ondřej Surý <ondrej@debian.org>  Mon, 31 Jan 2022 16:37:36 +0100
+
 php-redis (5.3.5+4.3.0-5) unstable; urgency=medium
 
   * Fix the d/control for PHP 8.1
