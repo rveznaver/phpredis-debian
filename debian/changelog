@@ -1,3 +1,10 @@
+php-redis (5.3.7++-1) unstable; urgency=medium
+
+  * New upstream version 5.3.7
+  * Finish splitting the source package for PHP 7.x and PHP 8.x
+
+ -- Ondřej Surý <ondrej@debian.org>  Mon, 12 Jun 2023 17:26:03 +0200
+
 php-redis (5.3.7+4.3.0-3) unstable; urgency=medium
 
   * No-change source-only update
