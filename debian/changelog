@@ -1,3 +1,10 @@
+php-redis (6.0.0-1) unstable; urgency=medium
+
+  * New upstream version 6.0.0
+  * This version supports on PHP 7.2 and higher
+
+ -- Ondřej Surý <ondrej@debian.org>  Tue, 12 Sep 2023 21:19:05 +0200
+
 php-redis (5.3.7++-1) unstable; urgency=medium
 
   * New upstream version 5.3.7
