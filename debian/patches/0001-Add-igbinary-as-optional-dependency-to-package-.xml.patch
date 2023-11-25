@@ -7,10 +7,10 @@ Subject: Add igbinary as optional dependency to package*.xml
  1 file changed, 6 insertions(+)
 
 diff --git a/package.xml b/package.xml
-index 38df9ff..1dc655e 100644
+index 3a4637d..98456bd 100644
 --- a/package.xml
 +++ b/package.xml
-@@ -137,6 +137,12 @@ or by inspecting the git commit logs.
+@@ -134,6 +134,12 @@ or by inspecting the git commit logs.
      <min>1.4.0b1</min>
     </pearinstaller>
    </required>
