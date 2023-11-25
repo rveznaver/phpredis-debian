@@ -22,10 +22,10 @@
   <email>n.favrefelix@gmail.com</email>
   <active>no</active>
  </lead>
- <date>2023-09-23</date>
- <time>11:31:59</time>
+ <date>2023-10-22</date>
+ <time>16:16:55</time>
  <version>
-  <release>6.0.1</release>
+  <release>6.0.2</release>
   <api>6.0.0</api>
  </version>
  <stability>
@@ -49,18 +49,15 @@ Luis Zarate - https://github.com/jlzaratec
 
 ---
 
-phpredis 6.0.1
+phpredis 6.0.2
 
-This release contains fix for unknown expiration modifier issue
-as well as memory leak and segfault in exec function
-and small documentation improvements.
-
+This release contains fixes for OBJECT, PSUBSCRIBE and SCAN commands.
 You can find a detailed list of changes in CHANGELOG.md and package.xml
 or by inspecting the git commit logs.
 
-* Fix  memory leak and segfault in Redis::exec [362e1141] (Pavlo Yatsukhnenko), (Markus Podar)
-* Fix unknown expiration modifier [264c0c7e, 95bd184b] (Pavlo Yatsukhnenko)
-* Update documentation [3674d663, 849bedb6, 1ad95b63] (Till Kruss), (Joost OrangeJuiced)
+* Fix deprecation error when passing null to match_type parameter.[b835aaa3] (Pavlo Yatsukhnenko) 
+* Fix flaky test and OBJECT in a pipeline. [a7f51f70] (Michael Grunder)
+* Find our callback by pattern with PSUBSCRIBE [2f276dcd] (Michael Grunder)
  </notes>
  <contents>
   <dir name="/">
@@ -73,7 +70,7 @@ or by inspecting the git commit logs.
    <file md5sum="60ec28e724fe71b6f4f9c64f39d6c454" name="tests/RedisArrayTest.php" role="test" />
    <file md5sum="9d5043603f888b4461751b5129f3da3f" name="tests/RedisClusterTest.php" role="test" />
    <file md5sum="2aaaa760d42aa572b0c12164c6634bf1" name="tests/RedisSentinelTest.php" role="test" />
-   <file md5sum="12c4bbeec9c7ff55fd2e20d8f6108233" name="tests/RedisTest.php" role="test" />
+   <file md5sum="cd3f7d4219d7a03c96de153cd0a02d54" name="tests/RedisTest.php" role="test" />
    <file md5sum="11be96db34a61ad8c6cd0851736a6085" name="tests/TestRedis.php" role="test" />
    <file md5sum="2837e0411174bafd22ba9895a0c4f62e" name="tests/TestSuite.php" role="test" />
    <file md5sum="54008d9b652609b7f8761347633768b9" name="tests/getSessionData.php" role="test" />
@@ -96,10 +93,10 @@ or by inspecting the git commit logs.
    <file md5sum="8fc5e41dec77c20eb24ed63a2d950545" name="config.m4" role="src" />
    <file md5sum="c962cae928bcb4986ebb17bf9d5a3811" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="1a5a4ad0589d0e63bfcdc0ca09ee40f1" name="library.c" role="src" />
+   <file md5sum="3b9ad1f258dcb8b169cba2b4629d1f74" name="library.c" role="src" />
    <file md5sum="47fa99115adc84a1d7c4f659ac36adf7" name="library.h" role="src" />
-   <file md5sum="66920ceb3f152674b6ca860c37ecceef" name="php_redis.h" role="src" />
-   <file md5sum="15ba0bd7d71f9325573d9d3bfd6a07f9" name="redis.c" role="src" />
+   <file md5sum="663432aae27aacfa75b2f6e5a2a19b42" name="php_redis.h" role="src" />
+   <file md5sum="ad448d4bcb5a997d575322e126c64eec" name="redis.c" role="src" />
    <file md5sum="1e4c47651085b679545ff26675ea3ddb" name="redis.stub.php" role="src" />
    <file md5sum="c37b36e6938d1276210555c10a5fe6a8" name="redis_arginfo.h" role="src" />
    <file md5sum="40d65c236d50dbf48e8f8628fadf29e2" name="redis_legacy_arginfo.h" role="src" />
@@ -115,7 +112,7 @@ or by inspecting the git commit logs.
    <file md5sum="dfb007044fe6110be10396626956e55c" name="redis_cluster.stub.php" role="src" />
    <file md5sum="7fc518036c995787d741263dc2133b9a" name="redis_cluster_arginfo.h" role="src" />
    <file md5sum="ce4c00c8f3088c5bfd0e3ec545be9485" name="redis_cluster_legacy_arginfo.h" role="src" />
-   <file md5sum="6fd0c09c16883b66e8575f4e10dec301" name="redis_commands.c" role="src" />
+   <file md5sum="c7fe24221129305241fb1f0e4e3c7181" name="redis_commands.c" role="src" />
    <file md5sum="7005047b28ceeadb2ad7a061ab497516" name="redis_commands.h" role="src" />
    <file md5sum="40454de258c4946499f08dbbc4daeb8f" name="redis_session.c" role="src" />
    <file md5sum="e1415ac598c012701941994aae8c3ee2" name="redis_session.h" role="src" />
@@ -154,8 +151,45 @@ or by inspecting the git commit logs.
     <api>stable</api>
    </stability>
    <version>
+    <release>6.0.2</release>
+    <api>6.0.0</api>
+   </version>
+   <date>2023-10-22</date>
+   <notes>
+--- Sponsors ---
+
+Audiomack - https://audiomack.com
+Open LMS - https://openlms.net
+BlueHost - https://bluehost.com
+Object Cache Pro for WordPress - https://objectcache.pro
+Avtandil Kikabidze - https://github.com/akalongman
+Zaher Ghaibeh - https://github.com/zaherg
+BatchLabs - https://batch.com
+Stackhero - https://github.com/stackhero-io
+Florian Levis - https://github.com/Gounlaf
+Luis Zarate - https://github.com/jlzaratec
+
+---
+
+phpredis 6.0.2
+
+This release contains fixes for OBJECT, PSUBSCRIBE and SCAN commands.
+You can find a detailed list of changes in CHANGELOG.md and package.xml
+or by inspecting the git commit logs.
+
+* Fix deprecation error when passing null to match_type parameter.[b835aaa3] (Pavlo Yatsukhnenko) 
+* Fix flaky test and OBJECT in a pipeline. [a7f51f70] (Michael Grunder)
+* Find our callback by pattern with PSUBSCRIBE [2f276dcd] (Michael Grunder)
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
     <release>6.0.1</release>
-    <api>6.0.1</api>
+    <api>6.0.0</api>
    </version>
    <date>2023-09-23</date>
    <notes>
