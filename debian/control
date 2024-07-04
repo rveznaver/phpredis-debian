@@ -16,7 +16,7 @@ Vcs-Browser: https://salsa.debian.org/php-team/pecl/php-redis
 Homepage: https://pecl.php.net/package/redis
 
 Package: php-redis
-Architecture: any
+Architecture: all
 Pre-Depends: php-common (>= 2:69~)
 Depends: ${misc:Depends},
          ${pecl:Depends},
