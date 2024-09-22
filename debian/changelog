@@ -1,3 +1,9 @@
+php-redis (6.0.2-4) unstable; urgency=medium
+
+  * Bump Build-Depends to dh-php >= 5.5~
+
+ -- Ondřej Surý <ondrej@debian.org>  Sun, 22 Sep 2024 08:12:37 +0200
+
 php-redis (6.0.2-3) unstable; urgency=medium
 
   * Upload to experimental
