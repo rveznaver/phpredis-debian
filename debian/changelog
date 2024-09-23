@@ -7,6 +7,7 @@ php-redis (6.0.2-4~exp1) experimental; urgency=medium
 php-redis (6.0.2-4) unstable; urgency=medium
 
   * Bump Build-Depends to dh-php >= 5.5~
+  * Change priority of redis extension loading to 25
 
  -- Ondřej Surý <ondrej@debian.org>  Sun, 22 Sep 2024 08:12:37 +0200
 
