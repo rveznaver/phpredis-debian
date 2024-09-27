@@ -1,3 +1,9 @@
+php-redis (6.0.2-4) unstable; urgency=medium
+
+  * Upload to unstable
+
+ -- Ondřej Surý <ondrej@debian.org>  Fri, 27 Sep 2024 19:47:01 +0200
+
 php-redis (6.0.2-4~exp4) experimental; urgency=medium
 
   * Add upstream patches for PHP 8.4
