@@ -1,3 +1,9 @@
+php-redis (6.0.2-4~exp3) experimental; urgency=medium
+
+  * Rebuild with PHP 8.4.0RC1
+
+ -- Ondřej Surý <ondrej@debian.org>  Fri, 27 Sep 2024 16:17:54 +0200
+
 php-redis (6.0.2-4~exp2) experimental; urgency=medium
 
   * Fix Build-Depend on php-all-dev (>= 2:95~)
