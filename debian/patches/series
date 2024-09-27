@@ -1,1 +1,3 @@
 0001-Add-igbinary-as-optional-dependency-to-package-.xml.patch
+0002-Update-random-includes.patch
+0003-We-don-t-need-to-use-a-ranom-value-for-our-ECHO-live.patch
