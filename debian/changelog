@@ -2,7 +2,7 @@ php-redis (6.0.2-4~exp4) experimental; urgency=medium
 
   * Add upstream patches for PHP 8.4
 
- -- Ondřej Surý <ondrej@debian.org>  Fri, 27 Sep 2024 19:30:13 +0200
+ -- Ondřej Surý <ondrej@debian.org>  Fri, 27 Sep 2024 19:30:47 +0200
 
 php-redis (6.0.2-4~exp3) experimental; urgency=medium
 
