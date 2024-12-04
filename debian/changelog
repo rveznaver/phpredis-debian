@@ -1,3 +1,9 @@
+php-redis (6.1.0-3) unstable; urgency=medium
+
+  * No change source-only upload to allow migration.
+
+ -- Ondřej Surý <ondrej@debian.org>  Wed, 04 Dec 2024 09:41:41 +0100
+
 php-redis (6.1.0-2) unstable; urgency=medium
 
   * Use individual postinst files, so packages only change their own
