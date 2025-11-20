@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="ISO-8859-1"?>
-<package packagerversion="1.10.12" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
+<package packagerversion="1.10.16" version="2.0" xmlns="http://pear.php.net/dtd/package-2.0" xmlns:tasks="http://pear.php.net/dtd/tasks-1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://pear.php.net/dtd/tasks-1.0 http://pear.php.net/dtd/tasks-1.0.xsd http://pear.php.net/dtd/package-2.0 http://pear.php.net/dtd/package-2.0.xsd">
  <name>redis</name>
  <channel>pecl.php.net</channel>
  <summary>PHP extension for interfacing with key-value stores</summary>
@@ -17,10 +17,10 @@
   <email>p.yatsukhnenko@gmail.com</email>
   <active>yes</active>
  </lead>
- <date>2025-03-24</date>
- <time>19:00:47</time>
+ <date>2025-11-06</date>
+ <time>19:50:19</time>
  <version>
-  <release>6.2.0</release>
+  <release>6.3.0</release>
   <api>6.2.0</api>
  </version>
  <stability>
@@ -31,73 +31,26 @@
  <notes>
 --- Sponsors ---
 
-A-VISION Advisering - https://a-vision.nu/
-Audiomack - https://audiomack.com
+A-VISION Advertising - https://github.com/A-VISION-BV
 Avtandil Kikabidze - https://github.com/akalongman
 Geoffrey Hoffman - https://github.com/phpguru
-Object Cache Pro for WordPress - https://objectcache.pro
-Open LMS - https://openlms.net
+Object Cache Pro for WordPress - https://objectcache.pro/
+Open LMS - https://openlms.net/
+Relay - https://relay.so
 Salvatore Sanfilippo - https://github.com/antirez
 Ty Karok - https://github.com/karock
-Vanessa Santana - https://github.com/vanessa-dev
 
-* A special thanks to Jakub Onderka for nearly two dozen performance improvements in this release!
+--- 6.3.0 ---
 
---- 6.2.0 ---
+This release introduces support for dozens of new commands, including hash
+field expiration, Valkey?s DELIFEQ, and Redis vector set commands. It also
+includes many bug fixes and performance improvements.
 
 Fixed:
-* Fix arguments order for SET command [f73f5fc] (Pavlo Yatsukhnenko)
-* Fix error length calculation and UB sanity check [e73130fe] (michael-grunder)
-* Invalidate slot cache on failed cluster connections [c7b87843] (James Kennedy)
-* Don&apos;t cast a uint64_t to a long [faa4bc20] (michael-grunder)
-* Fix potential NULL dereference [43e6cab8] (peter15914)
-* Print cursor as unsigned 64 bit integer [138d07b6] (Bentley O&apos;Kane-Chase)
-* Fix XAUTOCLAIM argc when sending COUNT [0fe45d24] (michael-grunder)
 
-Added:
-* Added `serverName()` and `serverVersion()` [fa3eb006, cbaf095f, 056c2dbe]
-  (Pavlo Yatsukhnenko, Michael Grunder)
-* Added getWithMeta method [9036ffca, 36ab5850] (Pavlo Yatsukhnenko)
-* Implement GETDEL command for RedisCluster [d342e4ac] (michael-grunder)
-* Introduce Redis::OPT_PACK_IGNORE_NUMBERS option [f9ce9429, 29e5cf0d] (michael-grunder)
-* Implement Valkey &gt;= 8.1 IFEQ SET option [a2eef77f] (michael-grunder)
-* Implement KeyDB&apos;s EXPIREMEMBER[AT] commands [4cd3f593] (michael-grunder)
-
-Documentation:
-* Fix phpdoc type of $pattern [5cad2076] (OHZEKI Naoki)
-* Better documentation for the $tlsOptions parameter of RedisCluster [8144db37] (Jacob Brown)
-
-Tests/CI:
-* Add details to the option doc block [abb0f6cc] (michael-grunder)
-* Update CodeQL to v3 [41e11417, a10bca35] (Pavlo Yatsukhnenko)
-* Add PHP 8.4 to CI [6097e7ba] (Pavlo Yatsukhnenko)
-* Pin ubuntu version for KeyDB [eb66fc9e, 985b0313] (michael-grunder)
-* Windows CI: update setup-php-sdk to v0.10 and enable caching [f89d4d8f] (Christoph M. Becker)
-
-Internal:
-* Reduce buffer size for signed integer [044b3038, 35c59880] (Bentley O&apos;Kane-Chase)
-* Create a strncmp wrapper [085d61ec] (michael-grunder)
-* Refactor and avoid allocation in rawcommand method [f68544f7] (Jakub Onderka)
-* Use defines for callback growth + sanity check [42a42769] (michael-grunder)
-* Switch from linked list to growing array for reply callbacks [a551fdc9] (Jakub Onderka)
-* Reuse redis_sock_append_auth method [be388562] (Jakub Onderka)
-* Switch pipeline_cmd from smart_str to smart_string [571ffbc8] (Jakub Onderka)
-* Remove unused redis_debug_response method from library.c [7895636a] (Jakub Onderka)
-* Optimise HMGET method [2434ba29] (Jakub Onderka)
-* Avoid unnecessary allocation in redis_hset_cmd [aba09933] (Jakub Onderka)
-* Avoid unnecessary allocation in redis_hdel_cmd [4082dd07] (Jakub Onderka)
-* Avoid unnecessary allocation in redis_key_varval_cmd [99650e15] (Jakub Onderka)
-* Use zval_get_tmp_string method that is faster when provided zval is string [f6906470] (Jakub Onderka)
-* Optimise constructing Redis command string [2a2f908f] (Jakub Onderka)
-* If no command is issued in multi mode, return immutable empty array [5156e032] (Jakub Onderka)
-* Test for empty pipeline and multi [426de2bb] (Jakub Onderka)
-* Optimise method array_zip_values_and_scores [400503b8] (Jakub Onderka)
-* Faster parameter parsing in redis_key_cmd and redis_key_long_val_cmd [83a19656] (Jakub Onderka)
-* Use immutable empty array in Redis::hKeys [3a2f3f45] (Jakub Onderka)
-* Use immutable empty array in Redis::exec [60b5a886] (Jakub Onderka)
-* Do not allocate empty string or string with one character [64da891e] (Jakub Onderka)
-* Initialize arrays with known size [99beb922] (Jakub Onderka)
-* Use smart str for constructing pipeline cmd [b665925e] (Jakub Onderka)
+* Cloning our objects should not segfault [770034cc] (michael-grunder)
+* Fix return type for `RedisCluster` `vgetattr` and `vsetattr`
+  [834d2b37] (michael-grunder)
  </notes>
  <contents>
   <dir name="/">
@@ -108,54 +61,54 @@ Internal:
    <file md5sum="f56a91842e1a56820efe3f35fcfa486e" name="liblzf/lzf_c.c" role="src" />
    <file md5sum="ef8f82dbd4bad7b83629c02724afcfd0" name="liblzf/lzf_d.c" role="src" />
    <file md5sum="429188b3d5c91f528dcca6e4e1653840" name="tests/RedisArrayTest.php" role="test" />
-   <file md5sum="868fbc592f577551ea1dd8e10157ac80" name="tests/RedisClusterTest.php" role="test" />
-   <file md5sum="94a8cf559d1a40ddc96fb55effb372ee" name="tests/RedisSentinelTest.php" role="test" />
-   <file md5sum="24386d59ec0d05bd4bfe990c485ff377" name="tests/RedisTest.php" role="test" />
+   <file md5sum="410b595ba9f100d607251240ae8c96b6" name="tests/RedisClusterTest.php" role="test" />
+   <file md5sum="ac19b2b3b74459ddf35ad77571c8e141" name="tests/RedisSentinelTest.php" role="test" />
+   <file md5sum="482148cc30b0041808afbacf05700577" name="tests/RedisTest.php" role="test" />
    <file md5sum="94d564eb6d04723a987854e187a9c8d4" name="tests/TestRedis.php" role="test" />
-   <file md5sum="5edc87828956490295b145d29ae8ffc9" name="tests/TestSuite.php" role="test" />
+   <file md5sum="357dc08e5102e53ad150fe6eaa615135" name="tests/TestSuite.php" role="test" />
    <file md5sum="f8ba6ee263cf5cdbfe9242513302f24c" name="tests/getSessionData.php" role="test" />
    <file md5sum="e2c0e0b4e6b027cee1a444abffa0601e" name="tests/regenerateSessionId.php" role="test" />
    <file md5sum="2272f4aa4f2febe66a34661464bffc57" name="tests/startSession.php" role="test" />
-   <file md5sum="202035ead99dca010e110f9cca79d9c7" name="tests/SessionHelpers.php" role="test" />
+   <file md5sum="1c27d9ec328cb14b4fa79c00a02530b6" name="tests/SessionHelpers.php" role="test" />
    <file md5sum="654496adb29b43100f4a98c8c4127d4e" name="tests/make-cluster.sh" role="test" />
    <file md5sum="e9ddcb5f7abcef8507c394d8386f4742" name="tests/mkring.sh" role="test" />
    <file md5sum="cb564efdf78cce8ea6e4b5a4f7c05d97" name="LICENSE" role="doc" />
    <file md5sum="d56374bf738d2b10cb1f97cd7c9cfb30" name="CREDITS" role="doc" />
-   <file md5sum="b363573ea0afeea20c55fc81a2fda803" name="README.md" role="doc" />
-   <file md5sum="31492dbbf5b3a49cb95c7a304efd2313" name="INSTALL.md" role="src" />
+   <file md5sum="143d276e3b4819e605699ac770ed6344" name="README.md" role="doc" />
+   <file md5sum="dcf388e2e97cd21a297cbd7d6a255eed" name="INSTALL.md" role="src" />
    <file md5sum="12ce8871013788f5b3abc69691fb5a7d" name="arrays.md" role="doc" />
    <file md5sum="072c67a36ff418d3c963c99f767b2203" name="cluster.md" role="doc" />
    <file md5sum="ce0ab3a589e5a034beebced11be601d7" name="sentinel.md" role="doc" />
    <file md5sum="13936f0c8e8d3860fa45f941333ae8aa" name="backoff.c" role="src" />
    <file md5sum="af0b29580d83ba055ff816664d7f3d83" name="backoff.h" role="src" />
-   <file md5sum="654787f8d0e51798e19bb55e59eb42b6" name="cluster_library.c" role="src" />
-   <file md5sum="c6e5011da50c08e6aa95fa10de1bd9d6" name="cluster_library.h" role="src" />
-   <file md5sum="ebf2923eecfdf7e4b025d63310f4e387" name="common.h" role="src" />
+   <file md5sum="17007e008f3b59e574877476681d1649" name="cluster_library.c" role="src" />
+   <file md5sum="114df8bf99a932d46f51935b21e384b8" name="cluster_library.h" role="src" />
+   <file md5sum="54e97b2509b5d8d9d739d0d7edab5cb6" name="common.h" role="src" />
    <file md5sum="9b37d3cd4dc9cd9369322b69766b7165" name="config.m4" role="src" />
    <file md5sum="c962cae928bcb4986ebb17bf9d5a3811" name="config.w32" role="src" />
    <file md5sum="b21982c70ca8292b4ac540a76cd3bac4" name="crc16.h" role="src" />
-   <file md5sum="31f122a8d9794844c96ae48783bfe741" name="library.c" role="src" />
-   <file md5sum="7d6885acc7d9247309dbfbb67b919dbd" name="library.h" role="src" />
-   <file md5sum="4f7eec17b48b2cf39f1770657fb8f0f8" name="php_redis.h" role="src" />
-   <file md5sum="40d48396b7e33a63c16332b37115470c" name="redis.c" role="src" />
-   <file md5sum="4f0ff1839c329172e4035d3702ee3357" name="redis.stub.php" role="src" />
-   <file md5sum="8086e5f124074bcad4dc0a456d0cbcbc" name="redis_arginfo.h" role="src" />
-   <file md5sum="a4ac9a3186c156669e502740f8933800" name="redis_legacy_arginfo.h" role="src" />
-   <file md5sum="45dc2c335c3fbd274d0567d77e509082" name="redis_array.c" role="src" />
+   <file md5sum="f8a677b3109418572944eb72e9c859d6" name="library.c" role="src" />
+   <file md5sum="0a723f18d2b62f6d62995b15a8ce210f" name="library.h" role="src" />
+   <file md5sum="34881e6ab07a96e46da6b566bb3652ef" name="php_redis.h" role="src" />
+   <file md5sum="51a1b1b37cd6cb4d77fe972f0484bd38" name="redis.c" role="src" />
+   <file md5sum="ec053cc6b0d1d2ea04103b2ec18a6097" name="redis.stub.php" role="src" />
+   <file md5sum="7f48f4206afb27670e331130281f8e2a" name="redis_arginfo.h" role="src" />
+   <file md5sum="47e1661a50487baa94380e53e9e445b4" name="redis_legacy_arginfo.h" role="src" />
+   <file md5sum="e9d3839e3f5f654f3b6e78d5a601d538" name="redis_array.c" role="src" />
    <file md5sum="6bccb2758b3625ccdc183a8a9ee4e4c4" name="redis_array.h" role="src" />
    <file md5sum="d6b4544e2563087cd81a8e9ad747535e" name="redis_array.stub.php" role="src" />
    <file md5sum="14520411b0ef3f66db4c00a309714f39" name="redis_array_arginfo.h" role="src" />
    <file md5sum="4b29ca76bb3efe98e333ef899f99ccc4" name="redis_array_legacy_arginfo.h" role="src" />
-   <file md5sum="a6379f4be513741492ca9e216b300ac0" name="redis_array_impl.c" role="src" />
+   <file md5sum="101eb8451496fb76a64751a2daa3c3be" name="redis_array_impl.c" role="src" />
    <file md5sum="17beb987bc073372d9ee903db1b37410" name="redis_array_impl.h" role="src" />
-   <file md5sum="8624c4476d3e62d7d15b8b5bd1cde9e3" name="redis_cluster.c" role="src" />
-   <file md5sum="6d218da21a7f9bc2f1ce1f5736b6c2ec" name="redis_cluster.h" role="src" />
-   <file md5sum="14e76f88ce122e9e3c241a0cc682255e" name="redis_cluster.stub.php" role="src" />
-   <file md5sum="dd433726298cb1dbc88bb847008fd3f9" name="redis_cluster_arginfo.h" role="src" />
-   <file md5sum="b6463ae166ba25de8d8f36196b119a85" name="redis_cluster_legacy_arginfo.h" role="src" />
-   <file md5sum="c1340844a7ae519d2822f4300ad46994" name="redis_commands.c" role="src" />
-   <file md5sum="128e43dda80dfa8b73da869cf2b77b6b" name="redis_commands.h" role="src" />
-   <file md5sum="5736f0b9d453e1f7f6b0e90cb444047c" name="redis_session.c" role="src" />
+   <file md5sum="bda5ef7955b695119ba2ff04bcf202c8" name="redis_cluster.c" role="src" />
+   <file md5sum="55ad8397be22730ed350c3092b77b115" name="redis_cluster.h" role="src" />
+   <file md5sum="9ee518916f6368b77cd618ba9a0af4b2" name="redis_cluster.stub.php" role="src" />
+   <file md5sum="adb830782f5cc2ad02eba61b25de393d" name="redis_cluster_arginfo.h" role="src" />
+   <file md5sum="ae7920a2f6761dcc70f17a0d3fc54f62" name="redis_cluster_legacy_arginfo.h" role="src" />
+   <file md5sum="f21b54c864fcde21419381d33057aa0c" name="redis_commands.c" role="src" />
+   <file md5sum="2570903e77bd611bbdbace9c0010f4eb" name="redis_commands.h" role="src" />
+   <file md5sum="47019588776beefc1e14ef901f4347c9" name="redis_session.c" role="src" />
    <file md5sum="e1415ac598c012701941994aae8c3ee2" name="redis_session.h" role="src" />
    <file md5sum="2a81e3aeee1280e23db57656d6c44437" name="redis_sentinel.c" role="src" />
    <file md5sum="707b98f9fca6190355d7db8f95594c5e" name="redis_sentinel.h" role="src" />
@@ -186,6 +139,152 @@ Internal:
   <configureoption default="yes" name="with-liblz4" prompt="use system liblz4?" />
  </extsrcrelease>
  <changelog>
+  <release>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>6.3.0</release>
+    <api>6.2.0</api>
+   </version>
+   <date>2025-11-06</date>
+   <notes>
+--- Sponsors ---
+
+A-VISION Advertising - https://github.com/A-VISION-BV
+Avtandil Kikabidze - https://github.com/akalongman
+Geoffrey Hoffman - https://github.com/phpguru
+Object Cache Pro for WordPress - https://objectcache.pro/
+Open LMS - https://openlms.net/
+Relay - https://relay.so
+Salvatore Sanfilippo - https://github.com/antirez
+Ty Karok - https://github.com/karock
+
+--- 6.3.0 ---
+
+This release introduces support for dozens of new commands, including hash
+field expiration, Valkey?s DELIFEQ, and Redis vector set commands. It also
+includes many bug fixes and performance improvements.
+
+Fixed:
+
+* Cloning our objects should not segfault [770034cc] (michael-grunder)
+* Fix return type for `RedisCluster` `vgetattr` and `vsetattr`
+  [834d2b37] (michael-grunder)
+   </notes>
+  </release>
+  <release>
+   <stability>
+    <release>beta</release>
+    <api>stable</api>
+   </stability>
+   <version>
+    <release>6.3.0RC1</release>
+    <api>6.2.0</api>
+   </version>
+   <date>2025-10-15</date>
+   <notes>
+--- Sponsors ---
+
+A-VISION Advertising - https://github.com/A-VISION-BV
+Avtandil Kikabidze - https://github.com/akalongman
+Geoffrey Hoffman - https://github.com/phpguru
+Object Cache Pro for WordPress - https://objectcache.pro/
+Open LMS - https://openlms.net/
+Relay - https://relay.so
+Salvatore Sanfilippo - https://github.com/antirez
+Ty Karok - https://github.com/karock
+
+--- 6.3.0RC1 ---
+
+Fixed:
+
+Fix an overflow bug in ZADD on Windows [35df8ad7] (Michael Grunder)
+Fix errors and a warning [b8de91c9] (Michael Grunder)
+Fix `RedisCluster` segfault [f61e8cd7] (Michael Grunder)
+Fix passing NULL for hash expiry argument [ca80ee0e] (Michael Grunder)
+Fix an off-by-one length calculation error [340f23b0] (Michael Grunder)
+Fix hset fields handling [6b2f088d] (Pavlo Yatsukhnenko)
+Fix HSetEx expiry argument handling [7805da75] (Pavlo Yatsukhnenko)
+Fix the echo liveness check when in sentinel mode [2acab399] (Michael Grunder)
+Fix double -&gt; int truncation warning [152fdda9] (Michael Grunder)
+Fix `SIGABRT` in PHP 8.4 with RedisArray [3c64b33f] (Novynn)
+Fixing segfault in cluster_update_slot [b0ba827b] (Jacob Brown Austin)
+Fix typo [d0b0c5cf] (Michael Grunder)
+Fix compiling with PHP 8.5.0 alpha3 and newer [1e6f5477] (wyattoday)
+Fix error length calculation + UB sanity check [e73130fe] (Michael Grunder)
+Fix arguments order for `SET` command [f73f5fcc] (Pavlo Yatsukhnenko)
+
+Added:
+
+Add `maxRetries` to `redis_sock_configure` [e9e9e495] (Michael Grunder)
+Implement vectorset commands [92dd256f, d80b7258, 7f9b1f41, 92716ed0,
+dc91631b, 1deca628, 96378b70, 0fda9f29, 0ed0fc05, d1d69005, 286fa630,
+38115dec, c4b2ea6c, 6ce3bd53] (Michael Grunder)
+Implement `GEOSEARCH[STORE]` `BYPOLYGON` [8d369f4d, f24814a4] (Michael Grunder)
+Implement Valkey&apos;s `DELIFEQ` command [b1b0c191] (Michael Grunder)
+Add an INI setting returning 5.x legacy behavior -- readonly session on lock
+failure [8dada174] (arokettu)
+Implement several hash expiration commands [7350768c] (Michael Grunder)
+Introduce `Redis::serverName` and `Redis::serverVersion` methods [056c2dbe,
+cbaf095f, fa3eb006] (Pavlo Yatsukhnenko, Michael Grunder)
+New option &apos;database&apos; for Redis class constructor [4f6a3ed1] (JakubOnderka)
+Implement `HGETEX`, `HSETEX`, `HGETDEL`, and refactor `HMGET` [ce5b0fac]
+(Michael Grunder)
+Implement `GETDEL` for `RedisCluster` [d342e4ac] (Michael Grunder)
+
+## Changed
+
+Check for `dragonfly_version` in `HELLO` response [593ba012] (Michael Grunder)
+Simplify redis_unpack method calling [0a85bd82] (JakubOnderka)
+Refactor `getWithMeta` logic [0445e683] (Michael Grunder)
+cleanup session temp file [3828c929] (remicollet)
+Make execHello protected [300c5fb2] (Michael Grunder)
+
+Documentation:
+
+Update Relay sponsorship [7a69d73] (Till Kruss)
+Fix markdown headlines [1d662f56] (Till Kruss)
+document PECL configure options [2066cfad] (Till Kruss)
+Improve wording in README about project support [0ac01476] (Till Kruss)
+Improve install instructions [c0076036] (Remi Collet)
+Clean up README.md: fix typos, spelling, and grammar errors [09cd4c54] (Copilot)
+Refine parameter descriptions and examples in README [f9f609e1] (joshtrichards)
+Link to the correct header [d18db84c] (wyattoday)
+Update README.md about supported PHP versions. [b7a97e5e] (AkameOuO)
+Broaden return type for Redis::hGetAll [bfbab892] (mgiuffrida)
+
+Tests/CI:
+
+Add a regression test for `EVAL[SHA]` [22a2914b] (Michael Grunder)
+Rework `HEXPIRE` test inclusion + bump Valkey [b83981aa] (Michael Grunder)
+Add PHP 8.5 to CI [334937cb] (Pavlo Yatsukhnenko)
+Attempt to fix flaky GitHub CI tests [80140003] (Michael Grunder)
+Reorganize tests [807f806f] (Pavlo Yatsukhnenko)
+
+Internal/Performance:
+
+Fix typo (s/sees/seeds/) [25e6d5fc] (xabbuh)
+Fix an unused variable warning [b48aa0d4] (Michael Grunder)
+Fix several issues surfaced by `gcc -fanalyze` [8be2306e] (Michael Grunder)
+Fix dead assignment [d564e8cf] (Michael Grunder)
+Refactor `redis_replicaof_cmd` [659dc763] (Michael Grunder)
+Refactor several command handling macros into typesafe static functions
+[9802fc0e, 8f0931bb, 7c953d45, 950d2bc7, 601ebbff, c3a71631, b0040514,
+fae89fa9, f880e1f7, b90e27f2, 1db39089] (Michael Grunder)
+Refactor `EVAL[SHA]` command and add a regression test [6e5faf42]
+(Michael Grunder)
+New macros REDIS_RESPONSE_ERROR and REDIS_RETURN_ZVAL [614b86e4]
+(JakubOnderka)
+Remove wrapper macro which hides branching logic [58e1a04f] (Michael Grunder)
+Use continue not break if we get a NULL node [8685c49c] (Michael Grunder)
+Remove pointless casts [03837f02] (Michael Grunder)
+Change `int` flags to `zend_bool` since we only use them as booleans
+[77691947] (Michael Grunder)
+Remove unused macros + simplify some logic [75acbb09] (Michael Grunder)
+   </notes>
+  </release>
   <release>
    <stability>
     <release>stable</release>
