@@ -1,0 +1,62 @@
+# Builds patched php-redis .debs for {bookworm,trixie} x {amd64,arm64}.
+# Run locally with act (one arch per run, any host):
+#
+#   act -j build --matrix arch:arm64 \
+#       -P ubuntu-24.04-arm=catthehacker/ubuntu:act-24.04 \
+#       --container-architecture linux/arm64 --bind --action-offline-mode
+#
+#   act -j build --matrix arch:amd64 \
+#       -P ubuntu-24.04=catthehacker/ubuntu:act-24.04 \
+#       --container-architecture linux/amd64 --bind --action-offline-mode
+
+name: build-debs
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        dist: [bookworm, trixie]
+        arch: [amd64, arm64]
+        include:
+          - { arch: amd64, runner: ubuntu-24.04 }
+          - { arch: arm64, runner: ubuntu-24.04-arm }
+    runs-on: ${{ matrix.runner }}
+    container: debian:${{ matrix.dist }}-slim
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build
+        env:
+          DEBIAN_FRONTEND: noninteractive
+          DEBEMAIL: rveznaver@users.noreply.github.com
+          DEBFULLNAME: Cluster Session Lock build
+        run: |
+          set -eux
+          . /etc/os-release
+          apt-get -qq update
+          apt-get -qq install -y --no-install-recommends ca-certificates curl >/dev/null
+          curl -sSLo /tmp/sury-keyring.deb https://packages.sury.org/debsuryorg-archive-keyring.deb
+          dpkg -i /tmp/sury-keyring.deb >/dev/null
+          echo "deb [signed-by=/usr/share/keyrings/debsuryorg-archive-keyring.gpg] https://packages.sury.org/php ${VERSION_CODENAME} main" \
+            > /etc/apt/sources.list.d/php.list
+          apt-get -qq update
+          apt-get -qq install -y --no-install-recommends \
+            build-essential debhelper dh-php php-all-dev php-igbinary-all-dev \
+            liblz4-dev libzstd-dev quilt dpkg-dev devscripts fakeroot >/dev/null
+          SRC="${RUNNER_TEMP:-/tmp}/src"; mkdir -p "$SRC"
+          cp -a redis-6.3.0 package.xml debian "$SRC"/
+          cd "$SRC"
+          dch -b -v "6.3.0-2+csl1~deb${VERSION_ID}u1" -D "${VERSION_CODENAME}" \
+            "Backport RedisCluster session locking (quilt patch 0002)."
+          dpkg-buildpackage -b -us -uc
+          mkdir -p "$GITHUB_WORKSPACE/out"
+          cp -v ../*redis*_*.deb "$GITHUB_WORKSPACE/out/"
+
+      # Skipped under act
+      - uses: actions/upload-artifact@v6
+        if: ${{ !env.ACT }}
+        with:
+          name: php-redis-${{ matrix.dist }}-${{ matrix.arch }}
+          path: out/*.deb
